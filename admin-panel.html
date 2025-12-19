@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Academy Admin Panel</title>
+    <style>
+        /* ========================================
+           CSS Variables & Base Styles
+           ======================================== */
+        :root {
+            --bg-primary: #f8f9fb;
+            --bg-card: #ffffff;
+            --bg-input: #f4f5f7;
+            --text-primary: #1a1d21;
+            --text-secondary: #5e6670;
+            --text-muted: #8b919a;
+            --border-color: #e2e4e8;
+            --accent: #3b5bdb;
+            --accent-hover: #2f4abf;
+            --accent-light: #edf2ff;
+            --success: #2f9e44;
+            --success-light: #ebfbee;
+            --warning: #f59f00;
+            --warning-light: #fff9db;
+            --danger: #e03131;
+            --danger-light: #fff5f5;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+            --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ========================================
+           Header & Navigation
+           ======================================== */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: var(--text-primary);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-input);
+            padding: 4px;
+            border-radius: var(--radius-md);
+        }
+
+        .tab-btn {
+            padding: 8px 18px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255,255,255,0.5);
+        }
+
+        .tab-btn.active {
+            background: var(--bg-card);
+            color: var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ========================================
+           Main Content Area
+           ======================================== */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+
+        /* ========================================
+           Cards
+           ======================================== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .card-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .card-body {
+            color: var(--text-secondary);
+            font-size: 0.925rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* ========================================
+           Forms
+           ======================================== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .form-label .optional {
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        input[type="time"],
+        select,
+        textarea {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.925rem;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        select[multiple] {
+            min-height: 120px;
+        }
+
+        /* Checkboxes */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* ========================================
+           Buttons
+           ======================================== */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-icon {
+            padding: 8px;
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .btn-icon:hover {
+            color: var(--text-primary);
+            background: var(--bg-input);
+        }
+
+        /* ========================================
+           Tags
+           ======================================== */
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--bg-input);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .tag-accent {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .tag-success {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .tag-warning {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* ========================================
+           Lists
+           ======================================== */
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .item-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            transition: box-shadow 0.2s;
+        }
+
+        .item-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        /* ========================================
+           Sections / Collapsible
+           ======================================== */
+        .section {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: var(--bg-input);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .section-header:hover {
+            background: var(--border-color);
+        }
+
+        .section-title {
+            font-weight: 500;
+            font-size: 0.925rem;
+        }
+
+        .section-content {
+            padding: 16px;
+            display: none;
+        }
+
+        .section-content.open {
+            display: block;
+        }
+
+        /* ========================================
+           Preset Buttons
+           ======================================== */
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .preset-btn {
+            padding: 8px 16px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border: 1px solid transparent;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* ========================================
+           Group Headers
+           ======================================== */
+        .group-header {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            padding: 8px 0;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .group-header:first-child {
+            margin-top: 0;
+        }
+
+        /* ========================================
+           Preview / Debug Tab
+           ======================================== */
+        .json-preview {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, var(--accent-light) 0%, #fff 100%);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .summary-card .package-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .summary-card .summary-text {
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        /* ========================================
+           Modal
+           ======================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 24px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* ========================================
+           Rule Assignment Builder
+           ======================================== */
+        .rule-assignments {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .rule-assignment-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            position: relative;
+        }
+
+        .rule-assignment-item:hover {
+            border-color: var(--accent);
+        }
+
+        .rule-assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .rule-assignment-number {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--accent);
+            background: var(--accent-light);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .remove-assignment-btn {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: none;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .remove-assignment-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .rule-assignment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .rule-assignment-grid .form-group {
+            margin-bottom: 0;
+        }
+
+        .add-assignment-btn {
+            border: 2px dashed var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 14px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .add-assignment-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .scope-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+
+        .scope-tab {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .scope-tab:hover {
+            background: var(--bg-input);
+        }
+
+        .scope-tab.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .scope-content {
+            display: none;
+        }
+
+        .scope-content.active {
+            display: block;
+        }
+
+        /* ========================================
+           Utility Classes
+           ======================================== */
+        .mt-4 { margin-top: 16px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mt-6 { margin-top: 24px; }
+        .mb-6 { margin-bottom: 24px; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+
+        /* ========================================
+           Responsive
+           ======================================== */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                height: auto;
+                padding: 16px 0;
+                gap: 16px;
+            }
+
+            .tabs {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========================================
+         Header with Tab Navigation
+         ======================================== -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">Coach<span>Pro</span> Admin</div>
+            <nav class="tabs">
+                <button class="tab-btn active" data-tab="programs">Programs</button>
+                <button class="tab-btn" data-tab="offerings">Offerings</button>
+                <button class="tab-btn" data-tab="rules">Attendance Rules</button>
+                <button class="tab-btn" data-tab="packages">Packages</button>
+                <button class="tab-btn" data-tab="preview">Preview / Debug</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ========================================
+         Main Content
+         ======================================== -->
+    <main class="main">
+        <!-- ================================
+             Programs Tab
+             ================================ -->
+        <section id="programs-tab" class="tab-content active">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Programs</h1>
+                    <p class="page-subtitle">Create and manage structured training programs</p>
+                </div>
+                <button class="btn btn-primary" onclick="openProgramModal()">+ New Program</button>
+            </div>
+            <div id="programs-list" class="items-list"></div>
+        </section>
+
+        <!-- ================================
+             Offerings Tab
+             ================================ -->
+        <section id="offerings-tab" class="tab-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Offerings</h1>
+                    <p class="page-subtitle">Schedule classes and sessions within programs</p>
+                </div>
+                <button class="btn btn-primary" onclick="openOfferingModal()">+ New Offering</button>
+            </div>
+            <div id="offerings-list"></div>
+        </section>
+
+        <!-- ================================
+             Attendance Rules Tab
+             ================================ -->
+        <section id="rules-tab" class="tab-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Attendance Rules</h1>
+                    <p class="page-subtitle">Define reusable attendance policies and limits</p>
+                </div>
+                <button class="btn btn-primary" onclick="openRuleModal()">+ New Rule</button>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title mb-4">Quick Presets</h3>
+                <div class="presets">
+                    <button class="preset-btn" onclick="applyPreset('unlimited')">Unlimited Access</button>
+                    <button class="preset-btn" onclick="applyPreset('3days')">3 Days Per Week</button>
+                    <button class="preset-btn" onclick="applyPreset('dropin')">Drop-in Only</button>
+                    <button class="preset-btn" onclick="applyPreset('weekdays')">Weekdays Only</button>
+                    <button class="preset-btn" onclick="applyPreset('weekends')">Weekends Only</button>
+                </div>
+            </div>
+
+            <div id="rules-list" class="items-list"></div>
+        </section>
+
+        <!-- ================================
+             Packages Tab
+             ================================ -->
+        <section id="packages-tab" class="tab-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Packages</h1>
+                    <p class="page-subtitle">Create purchasable products with pricing and rules</p>
+                </div>
+                <button class="btn btn-primary" onclick="openPackageModal()">+ New Package</button>
+            </div>
+            <div id="packages-list" class="items-list"></div>
+        </section>
+
+        <!-- ================================
+             Preview / Debug Tab
+             ================================ -->
+        <section id="preview-tab" class="tab-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Preview / Debug</h1>
+                    <p class="page-subtitle">View all data and human-readable summaries</p>
+                </div>
+                <button class="btn btn-secondary" onclick="refreshPreview()">↻ Refresh</button>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title mb-4">Package Summaries</h3>
+                <div id="package-summaries"></div>
+            </div>
+
+            <div class="form-grid">
+                <div class="card">
+                    <h3 class="card-title mb-4">Programs JSON</h3>
+                    <pre class="json-preview" id="programs-json"></pre>
+                </div>
+                <div class="card">
+                    <h3 class="card-title mb-4">Offerings JSON</h3>
+                    <pre class="json-preview" id="offerings-json"></pre>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="card">
+                    <h3 class="card-title mb-4">Attendance Rules JSON</h3>
+                    <pre class="json-preview" id="rules-json"></pre>
+                </div>
+                <div class="card">
+                    <h3 class="card-title mb-4">Packages JSON</h3>
+                    <pre class="json-preview" id="packages-json"></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================
+         Program Modal
+         ======================================== -->
+    <div id="program-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="program-modal-title">New Program</h2>
+                <button class="close-btn" onclick="closeProgramModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="program-form" class="form-grid">
+                    <input type="hidden" id="program-id">
+                    <div class="form-group full-width">
+                        <label class="form-label">Program Name</label>
+                        <input type="text" id="program-name" required placeholder="e.g., Summer Tennis Camp 2025">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" id="program-start" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date</label>
+                        <input type="date" id="program-end" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label">Description <span class="optional">(optional)</span></label>
+                        <textarea id="program-description" placeholder="Brief description of the program..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeProgramModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProgram()">Save Program</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         Offering Modal
+         ======================================== -->
+    <div id="offering-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="offering-modal-title">New Offering</h2>
+                <button class="close-btn" onclick="closeOfferingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="offering-form" class="form-grid">
+                    <input type="hidden" id="offering-id">
+                    <div class="form-group">
+                        <label class="form-label">Offering Name</label>
+                        <input type="text" id="offering-name" required placeholder="e.g., Morning Clinic">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Program</label>
+                        <select id="offering-program" required onchange="updateOfferingDateHint()"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Start Date <span class="optional">(optional, defaults to program start)</span></label>
+                        <input type="date" id="offering-start-date">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date <span class="optional">(optional, defaults to program end)</span></label>
+                        <input type="date" id="offering-end-date">
+                    </div>
+                    <div id="offering-date-hint" class="form-group full-width" style="display: none;">
+                        <p style="color: var(--text-muted); font-size: 0.85rem; background: var(--bg-input); padding: 10px 12px; border-radius: var(--radius-sm); margin: 0;">
+                            📅 Program dates: <span id="program-date-range">-</span>
+                        </p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Schedule Type</label>
+                        <select id="offering-schedule-type">
+                            <option value="recurring">Recurring Weekly</option>
+                            <option value="specific">Specific Dates</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label">Days of Week</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="monday"> Mon</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="tuesday"> Tue</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="wednesday"> Wed</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="thursday"> Thu</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="friday"> Fri</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="saturday"> Sat</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="sunday"> Sun</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Start Time</label>
+                        <input type="time" id="offering-start-time" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Time</label>
+                        <input type="time" id="offering-end-time" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <input type="text" id="offering-location" placeholder="e.g., Court 1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Coach</label>
+                        <input type="text" id="offering-coach" placeholder="e.g., Coach Smith">
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label">Tags <span class="optional">(comma-separated)</span></label>
+                        <input type="text" id="offering-tags" placeholder="e.g., weekday, drop-in, beginner">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeOfferingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveOffering()">Save Offering</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         Attendance Rule Modal
+         ======================================== -->
+    <div id="rule-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="rule-modal-title">New Attendance Rule</h2>
+                <button class="close-btn" onclick="closeRuleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="rule-form">
+                    <input type="hidden" id="rule-id">
+                    
+                    <div class="form-grid mb-6">
+                        <div class="form-group full-width">
+                            <label class="form-label">Rule Name</label>
+                            <input type="text" id="rule-name" required placeholder="e.g., 3-Day Weekday Access">
+                        </div>
+                    </div>
+
+                    <p class="mb-6" style="color: var(--text-secondary); font-size: 0.9rem; background: var(--bg-input); padding: 12px; border-radius: var(--radius-sm);">
+                        💡 Rules define <strong>limits and behavior</strong> only. Which offerings they apply to is configured when creating a Package.
+                    </p>
+
+                    <h4 class="mt-6 mb-4" style="color: var(--text-secondary);">Limits</h4>
+
+                    <div class="section">
+                        <div class="section-header" onclick="toggleSection(this)">
+                            <input type="checkbox" id="rule-limit-days-week-check" onclick="event.stopPropagation()">
+                            <span class="section-title">Max Distinct Days Per Week</span>
+                        </div>
+                        <div class="section-content">
+                            <input type="number" id="rule-limit-days-week" min="1" max="7" value="3">
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header" onclick="toggleSection(this)">
+                            <input type="checkbox" id="rule-limit-checkins-week-check" onclick="event.stopPropagation()">
+                            <span class="section-title">Max Total Check-ins Per Week</span>
+                        </div>
+                        <div class="section-content">
+                            <input type="number" id="rule-limit-checkins-week" min="1" value="5">
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header" onclick="toggleSection(this)">
+                            <input type="checkbox" id="rule-limit-checkins-day-check" onclick="event.stopPropagation()">
+                            <span class="section-title">Max Check-ins Per Day</span>
+                        </div>
+                        <div class="section-content">
+                            <input type="number" id="rule-limit-checkins-day" min="1" value="2">
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header" onclick="toggleSection(this)">
+                            <input type="checkbox" id="rule-limit-total-check" onclick="event.stopPropagation()">
+                            <span class="section-title">Max Total Check-ins for Program</span>
+                        </div>
+                        <div class="section-content">
+                            <input type="number" id="rule-limit-total" min="1" value="20">
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header" onclick="toggleSection(this)">
+                            <input type="checkbox" id="rule-allowed-weekdays-check" onclick="event.stopPropagation()">
+                            <span class="section-title">Allowed Weekdays Only</span>
+                        </div>
+                        <div class="section-content">
+                            <div class="checkbox-group">
+                                <label class="checkbox-label"><input type="checkbox" name="rule-weekdays" value="monday"> Mon</label>
+                                <label class="checkbox-label"><input type="checkbox" name="rule-weekdays" value="tuesday"> Tue</label>
+                                <label class="checkbox-label"><input type="checkbox" name="rule-weekdays" value="wednesday"> Wed</label>
+                                <label class="checkbox-label"><input type="checkbox" name="rule-weekdays" value="thursday"> Thu</label>
+                                <label class="checkbox-label"><input type="checkbox" name="rule-weekdays" value="friday"> Fri</label>
+                                <label class="checkbox-label"><input type="checkbox" name="rule-weekdays" value="saturday"> Sat</label>
+                                <label class="checkbox-label"><input type="checkbox" name="rule-weekdays" value="sunday"> Sun</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4 class="mt-6 mb-4" style="color: var(--text-secondary);">Behavior</h4>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Enrollment Mode</label>
+                            <select id="rule-enrollment">
+                                <option value="auto">Auto-enroll</option>
+                                <option value="user-schedule">User Schedules</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label mt-4">
+                                <input type="checkbox" id="rule-walkin"> Walk-in Allowed
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeRuleModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveRule()">Save Rule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         Package Modal
+         ======================================== -->
+    <div id="package-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="package-modal-title">New Package</h2>
+                <button class="close-btn" onclick="closePackageModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="package-form">
+                    <input type="hidden" id="package-id">
+                    
+                    <div class="form-grid mb-6">
+                        <div class="form-group">
+                            <label class="form-label">Package Name</label>
+                            <input type="text" id="package-name" required placeholder="e.g., Premium Membership">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Program</label>
+                            <select id="package-program" required onchange="updatePackageOfferingsOptions()"></select>
+                        </div>
+                    </div>
+
+                    <!-- Rule Assignments Section -->
+                    <div class="form-group full-width mb-6">
+                        <label class="form-label mb-4">Rule Assignments <span class="optional">(define which rules apply to which offerings)</span></label>
+                        <div id="rule-assignments-container" class="rule-assignments">
+                            <!-- Rule assignments will be dynamically added here -->
+                        </div>
+                        <button type="button" class="add-assignment-btn mt-4" onclick="addRuleAssignment()">
+                            + Add Rule Assignment
+                        </button>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Package Type</label>
+                            <select id="package-type">
+                                <option value="one-time">One-time</option>
+                                <option value="membership">Membership (Recurring)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pricing Model</label>
+                            <select id="package-pricing-model" onchange="updatePricingFields()">
+                                <option value="flat">Flat Price</option>
+                                <option value="per-checkin">Per Check-in</option>
+                                <option value="credits">Credits</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Flat Price Fields -->
+                    <div id="pricing-flat" class="form-group full-width mt-4">
+                        <label class="form-label">Price ($)</label>
+                        <input type="number" id="package-flat-price" min="0" step="0.01" placeholder="e.g., 630">
+                    </div>
+
+                    <!-- Per Check-in Fields -->
+                    <div id="pricing-per-checkin" class="form-group full-width mt-4" style="display:none;">
+                        <label class="form-label">Price Per Visit ($)</label>
+                        <input type="number" id="package-per-checkin-price" min="0" step="0.01" placeholder="e.g., 25">
+                    </div>
+
+                    <!-- Credits Fields -->
+                    <div id="pricing-credits" class="mt-4" style="display:none;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Credits Granted</label>
+                                <input type="number" id="package-credits-amount" min="1" value="10">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Package Price ($)</label>
+                                <input type="number" id="package-credits-price" min="0" step="0.01" placeholder="e.g., 200">
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="form-label">Cost Per Offering Tag <span class="optional">(comma-separated tag:cost)</span></label>
+                                <input type="text" id="package-credits-tags" placeholder="e.g., clinic:2, private:5, group:1">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePackageModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="savePackage()">Save Package</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         JavaScript
+         ======================================== -->
+    <script>
+        // ========================================
+        // Data Store
+        // All data is stored in-memory in these arrays
+        // ========================================
+        let programs = [];
+        let offerings = [];
+        let attendanceRules = [];
+        let packages = [];
+
+        // ID counters for generating unique IDs
+        let programIdCounter = 1;
+        let offeringIdCounter = 1;
+        let ruleIdCounter = 1;
+        let packageIdCounter = 1;
+
+        // ========================================
+        // Tab Navigation
+        // Switches between different sections of the admin panel
+        // ========================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update active tab button
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                // Show corresponding content
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                document.getElementById(`${btn.dataset.tab}-tab`).classList.add('active');
+
+                // Refresh preview when switching to that tab
+                if (btn.dataset.tab === 'preview') {
+                    refreshPreview();
+                }
+            });
+        });
+
+        // ========================================
+        // Section Toggle (Collapsible sections in forms)
+        // ========================================
+        function toggleSection(header) {
+            const content = header.nextElementSibling;
+            content.classList.toggle('open');
+        }
+
+        // ========================================
+        // PROGRAMS CRUD Operations
+        // ========================================
+
+        /**
+         * Opens the program creation/edit modal
+         * @param {number|null} id - Program ID for editing, null for new program
+         */
+        function openProgramModal(id = null) {
+            const modal = document.getElementById('program-modal');
+            const title = document.getElementById('program-modal-title');
+            const form = document.getElementById('program-form');
+
+            form.reset();
+            document.getElementById('program-id').value = '';
+
+            if (id) {
+                // Editing existing program
+                const program = programs.find(p => p.id === id);
+                if (program) {
+                    title.textContent = 'Edit Program';
+                    document.getElementById('program-id').value = program.id;
+                    document.getElementById('program-name').value = program.name;
+                    document.getElementById('program-start').value = program.startDate;
+                    document.getElementById('program-end').value = program.endDate;
+                    document.getElementById('program-description').value = program.description || '';
+                }
+            } else {
+                title.textContent = 'New Program';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeProgramModal() {
+            document.getElementById('program-modal').classList.remove('active');
+        }
+
+        /**
+         * Saves a program (create or update)
+         */
+        function saveProgram() {
+            const id = document.getElementById('program-id').value;
+            const name = document.getElementById('program-name').value.trim();
+            const startDate = document.getElementById('program-start').value;
+            const endDate = document.getElementById('program-end').value;
+            const description = document.getElementById('program-description').value.trim();
+
+            // Validate with specific error messages
+            if (!name) {
+                alert('Please enter a Program Name.');
+                return;
+            }
+            if (!startDate) {
+                alert('Please select a Start Date.');
+                return;
+            }
+            if (!endDate) {
+                alert('Please select an End Date.');
+                return;
+            }
+
+            if (id) {
+                // Update existing program
+                const index = programs.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) {
+                    programs[index] = { ...programs[index], name, startDate, endDate, description };
+                }
+            } else {
+                // Create new program
+                programs.push({
+                    id: programIdCounter++,
+                    name,
+                    startDate,
+                    endDate,
+                    description
+                });
+            }
+
+            closeProgramModal();
+            renderPrograms();
+        }
+
+        /**
+         * Deletes a program by ID
+         */
+        function deleteProgram(id) {
+            if (confirm('Are you sure you want to delete this program?')) {
+                programs = programs.filter(p => p.id !== id);
+                // Also remove related offerings
+                offerings = offerings.filter(o => o.programId !== id);
+                renderPrograms();
+                renderOfferings();
+            }
+        }
+
+        /**
+         * Renders the programs list
+         */
+        function renderPrograms() {
+            const container = document.getElementById('programs-list');
+            
+            if (programs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <div class="empty-state-title">No programs yet</div>
+                        <p>Create your first program to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = programs.map(p => `
+                <div class="item-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">${escapeHtml(p.name)}</div>
+                            <div class="card-meta">${formatDate(p.startDate)} — ${formatDate(p.endDate)}</div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-sm btn-secondary" onclick="openProgramModal(${p.id})">Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteProgram(${p.id})">Delete</button>
+                        </div>
+                    </div>
+                    ${p.description ? `<div class="card-body">${escapeHtml(p.description)}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // ========================================
+        // OFFERINGS CRUD Operations
+        // ========================================
+
+        /**
+         * Updates the program date hint when program selection changes
+         */
+        function updateOfferingDateHint() {
+            const programId = parseInt(document.getElementById('offering-program').value);
+            const hintContainer = document.getElementById('offering-date-hint');
+            const dateRangeSpan = document.getElementById('program-date-range');
+            
+            if (programId && !isNaN(programId)) {
+                const program = programs.find(p => p.id === programId);
+                if (program) {
+                    dateRangeSpan.textContent = `${formatDate(program.startDate)} — ${formatDate(program.endDate)}`;
+                    hintContainer.style.display = 'block';
+                    return;
+                }
+            }
+            hintContainer.style.display = 'none';
+        }
+
+        function openOfferingModal(id = null) {
+            const modal = document.getElementById('offering-modal');
+            const title = document.getElementById('offering-modal-title');
+            
+            // Populate program dropdown
+            const programSelect = document.getElementById('offering-program');
+            programSelect.innerHTML = programs.length === 0
+                ? '<option value="">-- No programs available --</option>'
+                : programs.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+
+            // Reset form
+            document.getElementById('offering-form').reset();
+            document.getElementById('offering-id').value = '';
+            document.getElementById('offering-start-date').value = '';
+            document.getElementById('offering-end-date').value = '';
+
+            if (id) {
+                const offering = offerings.find(o => o.id === id);
+                if (offering) {
+                    title.textContent = 'Edit Offering';
+                    document.getElementById('offering-id').value = offering.id;
+                    document.getElementById('offering-name').value = offering.name;
+                    document.getElementById('offering-program').value = offering.programId;
+                    document.getElementById('offering-schedule-type').value = offering.scheduleType;
+                    document.getElementById('offering-start-time').value = offering.startTime;
+                    document.getElementById('offering-end-time').value = offering.endTime;
+                    document.getElementById('offering-location').value = offering.location || '';
+                    document.getElementById('offering-coach').value = offering.coach || '';
+                    document.getElementById('offering-tags').value = (offering.tags || []).join(', ');
+                    
+                    // Set optional date overrides
+                    document.getElementById('offering-start-date').value = offering.startDate || '';
+                    document.getElementById('offering-end-date').value = offering.endDate || '';
+
+                    // Set days checkboxes
+                    document.querySelectorAll('input[name="offering-days"]').forEach(cb => {
+                        cb.checked = (offering.days || []).includes(cb.value);
+                    });
+                }
+            } else {
+                title.textContent = 'New Offering';
+            }
+
+            // Show program date hint
+            updateOfferingDateHint();
+
+            modal.classList.add('active');
+        }
+
+        function closeOfferingModal() {
+            document.getElementById('offering-modal').classList.remove('active');
+        }
+
+        function saveOffering() {
+            const id = document.getElementById('offering-id').value;
+            const name = document.getElementById('offering-name').value.trim();
+            const programId = parseInt(document.getElementById('offering-program').value);
+            const scheduleType = document.getElementById('offering-schedule-type').value;
+            const startTime = document.getElementById('offering-start-time').value;
+            const endTime = document.getElementById('offering-end-time').value;
+            const location = document.getElementById('offering-location').value.trim();
+            const coach = document.getElementById('offering-coach').value.trim();
+            const tagsInput = document.getElementById('offering-tags').value;
+            const tags = tagsInput ? tagsInput.split(',').map(t => t.trim().toLowerCase()).filter(t => t) : [];
+            
+            // Optional date overrides (if blank, uses program dates)
+            const startDate = document.getElementById('offering-start-date').value || null;
+            const endDate = document.getElementById('offering-end-date').value || null;
+
+            // Get selected days
+            const days = Array.from(document.querySelectorAll('input[name="offering-days"]:checked')).map(cb => cb.value);
+
+            // Validate with specific error messages
+            if (!name) {
+                alert('Please enter an Offering Name.');
+                return;
+            }
+            if (!programId || isNaN(programId)) {
+                alert('Please select a Program. You may need to create one first in the Programs tab.');
+                return;
+            }
+            if (!startTime) {
+                alert('Please set a Start Time.');
+                return;
+            }
+            if (!endTime) {
+                alert('Please set an End Time.');
+                return;
+            }
+
+            const offeringData = {
+                name,
+                programId,
+                scheduleType,
+                days,
+                startTime,
+                endTime,
+                startDate,
+                endDate,
+                location,
+                coach,
+                tags
+            };
+
+            if (id) {
+                const index = offerings.findIndex(o => o.id === parseInt(id));
+                if (index !== -1) {
+                    offerings[index] = { ...offerings[index], ...offeringData };
+                }
+            } else {
+                offerings.push({
+                    id: offeringIdCounter++,
+                    ...offeringData
+                });
+            }
+
+            closeOfferingModal();
+            renderOfferings();
+        }
+
+        function deleteOffering(id) {
+            if (confirm('Are you sure you want to delete this offering?')) {
+                offerings = offerings.filter(o => o.id !== id);
+                renderOfferings();
+            }
+        }
+
+        /**
+         * Renders offerings grouped by program
+         */
+        function renderOfferings() {
+            const container = document.getElementById('offerings-list');
+
+            if (offerings.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎾</div>
+                        <div class="empty-state-title">No offerings yet</div>
+                        <p>Create offerings to schedule classes within programs</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group offerings by program
+            const grouped = {};
+            offerings.forEach(o => {
+                if (!grouped[o.programId]) {
+                    grouped[o.programId] = [];
+                }
+                grouped[o.programId].push(o);
+            });
+
+            let html = '';
+            for (const programId in grouped) {
+                const program = programs.find(p => p.id === parseInt(programId));
+                const programName = program ? program.name : 'Unknown Program';
+
+                html += `<div class="group-header">${escapeHtml(programName)}</div>`;
+                
+                grouped[programId].forEach(o => {
+                    const daysStr = o.days.length > 0 ? capitalizeFirst(o.days.join(', ')) : 'No days set';
+                    const timeStr = `${formatTime(o.startTime)} - ${formatTime(o.endTime)}`;
+                    
+                    // Get date range - use offering dates if set, otherwise program dates
+                    let dateRangeStr = '';
+                    if (o.startDate || o.endDate) {
+                        const start = o.startDate ? formatDate(o.startDate) : 'Program start';
+                        const end = o.endDate ? formatDate(o.endDate) : 'Program end';
+                        dateRangeStr = `📅 ${start} — ${end}`;
+                    } else {
+                        dateRangeStr = '📅 Full program duration';
+                    }
+
+                    html += `
+                        <div class="item-card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">${escapeHtml(o.name)}</div>
+                                    <div class="card-meta">${daysStr} • ${timeStr}</div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="btn btn-sm btn-secondary" onclick="openOfferingModal(${o.id})">Edit</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteOffering(${o.id})">Delete</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="flex gap-4 mb-4" style="flex-wrap: wrap;">
+                                    <span style="color: var(--text-secondary);">${dateRangeStr}</span>
+                                    ${o.location ? `<span>📍 ${escapeHtml(o.location)}</span>` : ''}
+                                    ${o.coach ? `<span>👤 ${escapeHtml(o.coach)}</span>` : ''}
+                                    <span class="tag">${o.scheduleType === 'recurring' ? 'Recurring' : 'Specific Dates'}</span>
+                                </div>
+                                ${o.tags.length > 0 ? `
+                                    <div class="tags-container">
+                                        ${o.tags.map(t => `<span class="tag tag-accent">${escapeHtml(t)}</span>`).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            container.innerHTML = html;
+        }
+
+        // ========================================
+        // ATTENDANCE RULES CRUD Operations
+        // ========================================
+
+        /**
+         * Applies a preset configuration to the rule form
+         */
+        function applyPreset(preset) {
+            openRuleModal();
+
+            // Reset all limit checkboxes first
+            const checkboxes = [
+                'rule-limit-days-week-check', 'rule-limit-checkins-week-check',
+                'rule-limit-checkins-day-check', 'rule-limit-total-check',
+                'rule-allowed-weekdays-check'
+            ];
+            checkboxes.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.checked = false;
+            });
+            document.querySelectorAll('input[name="rule-weekdays"]').forEach(cb => cb.checked = false);
+
+            // Configure based on preset
+            switch (preset) {
+                case 'unlimited':
+                    document.getElementById('rule-name').value = 'Unlimited Access';
+                    document.getElementById('rule-enrollment').value = 'auto';
+                    document.getElementById('rule-walkin').checked = true;
+                    break;
+
+                case '3days':
+                    document.getElementById('rule-name').value = '3 Days Per Week';
+                    document.getElementById('rule-limit-days-week-check').checked = true;
+                    document.getElementById('rule-limit-days-week').value = 3;
+                    toggleSection(document.getElementById('rule-limit-days-week-check').closest('.section-header'));
+                    document.getElementById('rule-enrollment').value = 'user-schedule';
+                    break;
+
+                case 'dropin':
+                    document.getElementById('rule-name').value = 'Drop-in Only';
+                    document.getElementById('rule-walkin').checked = true;
+                    document.getElementById('rule-enrollment').value = 'user-schedule';
+                    // No limits - apply to drop-in tagged offerings at package level
+                    break;
+
+                case 'weekdays':
+                    document.getElementById('rule-name').value = 'Weekdays Only';
+                    document.getElementById('rule-allowed-weekdays-check').checked = true;
+                    ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].forEach(day => {
+                        document.querySelector(`input[name="rule-weekdays"][value="${day}"]`).checked = true;
+                    });
+                    toggleSection(document.getElementById('rule-allowed-weekdays-check').closest('.section-header'));
+                    break;
+
+                case 'weekends':
+                    document.getElementById('rule-name').value = 'Weekends Only';
+                    document.getElementById('rule-allowed-weekdays-check').checked = true;
+                    ['saturday', 'sunday'].forEach(day => {
+                        document.querySelector(`input[name="rule-weekdays"][value="${day}"]`).checked = true;
+                    });
+                    toggleSection(document.getElementById('rule-allowed-weekdays-check').closest('.section-header'));
+                    break;
+            }
+        }
+
+        function openRuleModal(id = null) {
+            const modal = document.getElementById('rule-modal');
+            const title = document.getElementById('rule-modal-title');
+
+            // Reset form
+            document.getElementById('rule-form').reset();
+            document.getElementById('rule-id').value = '';
+            
+            // Close all sections
+            document.querySelectorAll('#rule-modal .section-content').forEach(sc => sc.classList.remove('open'));
+
+            if (id) {
+                const rule = attendanceRules.find(r => r.id === id);
+                if (rule) {
+                    title.textContent = 'Edit Attendance Rule';
+                    document.getElementById('rule-id').value = rule.id;
+                    document.getElementById('rule-name').value = rule.name;
+                    document.getElementById('rule-enrollment').value = rule.enrollment || 'auto';
+                    document.getElementById('rule-walkin').checked = rule.walkIn || false;
+
+                    // Limits
+                    if (rule.limits) {
+                        if (rule.limits.maxDaysPerWeek !== undefined) {
+                            document.getElementById('rule-limit-days-week-check').checked = true;
+                            document.getElementById('rule-limit-days-week').value = rule.limits.maxDaysPerWeek;
+                            toggleSection(document.getElementById('rule-limit-days-week-check').closest('.section-header'));
+                        }
+                        if (rule.limits.maxCheckinsPerWeek !== undefined) {
+                            document.getElementById('rule-limit-checkins-week-check').checked = true;
+                            document.getElementById('rule-limit-checkins-week').value = rule.limits.maxCheckinsPerWeek;
+                            toggleSection(document.getElementById('rule-limit-checkins-week-check').closest('.section-header'));
+                        }
+                        if (rule.limits.maxCheckinsPerDay !== undefined) {
+                            document.getElementById('rule-limit-checkins-day-check').checked = true;
+                            document.getElementById('rule-limit-checkins-day').value = rule.limits.maxCheckinsPerDay;
+                            toggleSection(document.getElementById('rule-limit-checkins-day-check').closest('.section-header'));
+                        }
+                        if (rule.limits.maxTotalCheckins !== undefined) {
+                            document.getElementById('rule-limit-total-check').checked = true;
+                            document.getElementById('rule-limit-total').value = rule.limits.maxTotalCheckins;
+                            toggleSection(document.getElementById('rule-limit-total-check').closest('.section-header'));
+                        }
+                    }
+
+                    // Allowed weekdays
+                    if (rule.allowedWeekdays && rule.allowedWeekdays.length > 0) {
+                        document.getElementById('rule-allowed-weekdays-check').checked = true;
+                        document.querySelectorAll('input[name="rule-weekdays"]').forEach(cb => {
+                            cb.checked = rule.allowedWeekdays.includes(cb.value);
+                        });
+                        toggleSection(document.getElementById('rule-allowed-weekdays-check').closest('.section-header'));
+                    }
+                }
+            } else {
+                title.textContent = 'New Attendance Rule';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeRuleModal() {
+            document.getElementById('rule-modal').classList.remove('active');
+        }
+
+        function saveRule() {
+            const id = document.getElementById('rule-id').value;
+            const name = document.getElementById('rule-name').value.trim();
+
+            if (!name) {
+                alert('Please enter a rule name.');
+                return;
+            }
+
+            // Build rule object (pure policy - no scope, scope is defined at package level)
+            const ruleData = {
+                name,
+                enrollment: document.getElementById('rule-enrollment').value,
+                walkIn: document.getElementById('rule-walkin').checked
+            };
+
+            // Limits
+            ruleData.limits = {};
+            if (document.getElementById('rule-limit-days-week-check').checked) {
+                ruleData.limits.maxDaysPerWeek = parseInt(document.getElementById('rule-limit-days-week').value);
+            }
+            if (document.getElementById('rule-limit-checkins-week-check').checked) {
+                ruleData.limits.maxCheckinsPerWeek = parseInt(document.getElementById('rule-limit-checkins-week').value);
+            }
+            if (document.getElementById('rule-limit-checkins-day-check').checked) {
+                ruleData.limits.maxCheckinsPerDay = parseInt(document.getElementById('rule-limit-checkins-day').value);
+            }
+            if (document.getElementById('rule-limit-total-check').checked) {
+                ruleData.limits.maxTotalCheckins = parseInt(document.getElementById('rule-limit-total').value);
+            }
+
+            // Allowed weekdays
+            if (document.getElementById('rule-allowed-weekdays-check').checked) {
+                ruleData.allowedWeekdays = Array.from(
+                    document.querySelectorAll('input[name="rule-weekdays"]:checked')
+                ).map(cb => cb.value);
+            }
+
+            if (id) {
+                const index = attendanceRules.findIndex(r => r.id === parseInt(id));
+                if (index !== -1) {
+                    attendanceRules[index] = { ...attendanceRules[index], ...ruleData };
+                }
+            } else {
+                attendanceRules.push({
+                    id: ruleIdCounter++,
+                    ...ruleData
+                });
+            }
+
+            closeRuleModal();
+            renderRules();
+        }
+
+        function deleteRule(id) {
+            if (confirm('Are you sure you want to delete this rule?')) {
+                attendanceRules = attendanceRules.filter(r => r.id !== id);
+                renderRules();
+            }
+        }
+
+        /**
+         * Generates a human-readable summary of a rule
+         */
+        function getRuleSummary(rule) {
+            const parts = [];
+
+            // Limits
+            if (rule.limits) {
+                if (rule.limits.maxDaysPerWeek) {
+                    parts.push(`max ${rule.limits.maxDaysPerWeek} days/week`);
+                }
+                if (rule.limits.maxCheckinsPerWeek) {
+                    parts.push(`max ${rule.limits.maxCheckinsPerWeek} check-ins/week`);
+                }
+                if (rule.limits.maxCheckinsPerDay) {
+                    parts.push(`max ${rule.limits.maxCheckinsPerDay} check-ins/day`);
+                }
+                if (rule.limits.maxTotalCheckins) {
+                    parts.push(`max ${rule.limits.maxTotalCheckins} total check-ins`);
+                }
+            }
+
+            // Allowed weekdays
+            if (rule.allowedWeekdays && rule.allowedWeekdays.length > 0) {
+                parts.push(`${rule.allowedWeekdays.map(d => d.slice(0,3)).join(', ')} only`);
+            }
+
+            // Behavior
+            if (rule.enrollment === 'user-schedule') {
+                parts.push('user-scheduled');
+            } else {
+                parts.push('auto-enroll');
+            }
+
+            if (rule.walkIn) {
+                parts.push('walk-in allowed');
+            }
+
+            return parts.length > 0 ? parts.join(' • ') : 'No restrictions';
+        }
+
+        function renderRules() {
+            const container = document.getElementById('rules-list');
+
+            if (attendanceRules.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div class="empty-state-title">No attendance rules yet</div>
+                        <p>Use presets above or create a custom rule</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = attendanceRules.map(r => {
+                const summary = getRuleSummary(r);
+
+                return `
+                    <div class="item-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">${escapeHtml(r.name)}</div>
+                                <div class="card-meta">${escapeHtml(summary)}</div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-sm btn-secondary" onclick="openRuleModal(${r.id})">Edit</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteRule(${r.id})">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ========================================
+        // PACKAGES CRUD Operations
+        // ========================================
+
+        /**
+         * Updates visible pricing fields based on selected pricing model
+         */
+        function updatePricingFields() {
+            const model = document.getElementById('package-pricing-model').value;
+            
+            document.getElementById('pricing-flat').style.display = model === 'flat' ? 'block' : 'none';
+            document.getElementById('pricing-per-checkin').style.display = model === 'per-checkin' ? 'block' : 'none';
+            document.getElementById('pricing-credits').style.display = model === 'credits' ? 'block' : 'none';
+        }
+
+        // Counter for rule assignment IDs
+        let ruleAssignmentCounter = 0;
+
+        /**
+         * Gets offerings filtered by selected program
+         */
+        function getOfferingsForProgram(programId) {
+            return offerings.filter(o => o.programId === programId);
+        }
+
+        /**
+         * Updates offerings options when program changes
+         */
+        function updatePackageOfferingsOptions() {
+            const programId = parseInt(document.getElementById('package-program').value);
+            // Re-render all existing assignments with new offerings
+            document.querySelectorAll('.rule-assignment-item').forEach(item => {
+                const offeringsSelect = item.querySelector('.offering-select');
+                if (offeringsSelect) {
+                    const selectedValues = Array.from(offeringsSelect.selectedOptions).map(o => o.value);
+                    const programOfferings = getOfferingsForProgram(programId);
+                    offeringsSelect.innerHTML = programOfferings.length === 0
+                        ? '<option value="" disabled>No offerings in this program</option>'
+                        : programOfferings.map(o => 
+                            `<option value="${o.id}" ${selectedValues.includes(String(o.id)) ? 'selected' : ''}>${escapeHtml(o.name)}</option>`
+                        ).join('');
+                }
+            });
+        }
+
+        /**
+         * Adds a new rule assignment to the package form
+         */
+        function addRuleAssignment(data = null) {
+            const container = document.getElementById('rule-assignments-container');
+            const assignmentId = ruleAssignmentCounter++;
+            const programId = parseInt(document.getElementById('package-program').value);
+            const programOfferings = getOfferingsForProgram(programId);
+
+            const item = document.createElement('div');
+            item.className = 'rule-assignment-item';
+            item.dataset.assignmentId = assignmentId;
+
+            // Determine which scope tab should be active
+            const scopeType = data?.scopeType || 'offerings';
+
+            item.innerHTML = `
+                <div class="rule-assignment-header">
+                    <span class="rule-assignment-number">Rule Assignment #${assignmentId + 1}</span>
+                    <button type="button" class="remove-assignment-btn" onclick="removeRuleAssignment(${assignmentId})">Remove</button>
+                </div>
+                <div class="form-group mb-4">
+                    <label class="form-label">Select Rule</label>
+                    <select class="rule-select" required>
+                        <option value="">-- Select a rule --</option>
+                        ${attendanceRules.map(r => 
+                            `<option value="${r.id}" ${data?.ruleId === r.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`
+                        ).join('')}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Apply To</label>
+                    <div class="scope-tabs">
+                        <button type="button" class="scope-tab ${scopeType === 'offerings' ? 'active' : ''}" onclick="switchScopeTab(${assignmentId}, 'offerings')">Specific Offerings</button>
+                        <button type="button" class="scope-tab ${scopeType === 'tags' ? 'active' : ''}" onclick="switchScopeTab(${assignmentId}, 'tags')">By Tags</button>
+                        <button type="button" class="scope-tab ${scopeType === 'all' ? 'active' : ''}" onclick="switchScopeTab(${assignmentId}, 'all')">All Offerings</button>
+                    </div>
+                    <div class="scope-content ${scopeType === 'offerings' ? 'active' : ''}" data-scope="offerings">
+                        <select class="offering-select" multiple style="min-height: 100px; width: 100%;">
+                            ${programOfferings.length === 0
+                                ? '<option value="" disabled>No offerings in this program</option>'
+                                : programOfferings.map(o => 
+                                    `<option value="${o.id}" ${data?.offeringIds?.includes(o.id) ? 'selected' : ''}>${escapeHtml(o.name)}</option>`
+                                ).join('')}
+                        </select>
+                        <small style="color: var(--text-muted); margin-top: 4px; display: block;">Hold Ctrl/Cmd to select multiple</small>
+                    </div>
+                    <div class="scope-content ${scopeType === 'tags' ? 'active' : ''}" data-scope="tags">
+                        <input type="text" class="tags-input" placeholder="e.g., clinic, group, beginner" value="${data?.tags?.join(', ') || ''}">
+                        <small style="color: var(--text-muted); margin-top: 4px; display: block;">Comma-separated tags</small>
+                    </div>
+                    <div class="scope-content ${scopeType === 'all' ? 'active' : ''}" data-scope="all">
+                        <p style="color: var(--text-secondary); padding: 12px; background: var(--bg-card); border-radius: var(--radius-sm);">
+                            This rule will apply to <strong>all offerings</strong> in the selected program.
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(item);
+        }
+
+        /**
+         * Removes a rule assignment
+         */
+        function removeRuleAssignment(assignmentId) {
+            const item = document.querySelector(`.rule-assignment-item[data-assignment-id="${assignmentId}"]`);
+            if (item) {
+                item.remove();
+            }
+        }
+
+        /**
+         * Switches the scope tab for a rule assignment
+         */
+        function switchScopeTab(assignmentId, scope) {
+            const item = document.querySelector(`.rule-assignment-item[data-assignment-id="${assignmentId}"]`);
+            if (!item) return;
+
+            // Update tab buttons
+            item.querySelectorAll('.scope-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.textContent.toLowerCase().includes(scope) || 
+                    (scope === 'offerings' && tab.textContent.includes('Specific')) ||
+                    (scope === 'all' && tab.textContent.includes('All'))) {
+                    tab.classList.add('active');
+                }
+            });
+
+            // Update content visibility
+            item.querySelectorAll('.scope-content').forEach(content => {
+                content.classList.remove('active');
+                if (content.dataset.scope === scope) {
+                    content.classList.add('active');
+                }
+            });
+        }
+
+        /**
+         * Collects all rule assignments from the form
+         */
+        function collectRuleAssignments() {
+            const assignments = [];
+            document.querySelectorAll('.rule-assignment-item').forEach(item => {
+                const ruleId = parseInt(item.querySelector('.rule-select').value);
+                if (!ruleId) return; // Skip if no rule selected
+
+                const assignment = { ruleId };
+
+                // Determine active scope
+                const activeTab = item.querySelector('.scope-tab.active');
+                if (activeTab.textContent.includes('Specific')) {
+                    assignment.scopeType = 'offerings';
+                    const offeringsSelect = item.querySelector('.offering-select');
+                    assignment.offeringIds = Array.from(offeringsSelect.selectedOptions).map(o => parseInt(o.value));
+                } else if (activeTab.textContent.includes('Tags')) {
+                    assignment.scopeType = 'tags';
+                    const tagsInput = item.querySelector('.tags-input').value;
+                    assignment.tags = tagsInput ? tagsInput.split(',').map(t => t.trim().toLowerCase()).filter(t => t) : [];
+                } else {
+                    assignment.scopeType = 'all';
+                }
+
+                assignments.push(assignment);
+            });
+            return assignments;
+        }
+
+        function openPackageModal(id = null) {
+            const modal = document.getElementById('package-modal');
+            const title = document.getElementById('package-modal-title');
+
+            // Populate program dropdown
+            const programSelect = document.getElementById('package-program');
+            programSelect.innerHTML = programs.length === 0
+                ? '<option value="">-- No programs available --</option>'
+                : programs.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+
+            // Reset form
+            document.getElementById('package-form').reset();
+            document.getElementById('package-id').value = '';
+            
+            // Clear existing rule assignments
+            document.getElementById('rule-assignments-container').innerHTML = '';
+            ruleAssignmentCounter = 0;
+            
+            updatePricingFields();
+
+            if (id) {
+                const pkg = packages.find(p => p.id === id);
+                if (pkg) {
+                    title.textContent = 'Edit Package';
+                    document.getElementById('package-id').value = pkg.id;
+                    document.getElementById('package-name').value = pkg.name;
+                    document.getElementById('package-program').value = pkg.programId;
+                    document.getElementById('package-type').value = pkg.type;
+                    document.getElementById('package-pricing-model').value = pkg.pricingModel;
+
+                    // Load rule assignments (new format)
+                    if (pkg.ruleAssignments && pkg.ruleAssignments.length > 0) {
+                        pkg.ruleAssignments.forEach(assignment => {
+                            addRuleAssignment(assignment);
+                        });
+                    } 
+                    // Backward compatibility: convert old ruleIds format
+                    else if (pkg.ruleIds && pkg.ruleIds.length > 0) {
+                        pkg.ruleIds.forEach(ruleId => {
+                            addRuleAssignment({ ruleId, scopeType: 'all' });
+                        });
+                    }
+
+                    // Set pricing data
+                    updatePricingFields();
+                    if (pkg.pricingModel === 'flat' && pkg.pricing) {
+                        document.getElementById('package-flat-price').value = pkg.pricing.price || '';
+                    } else if (pkg.pricingModel === 'per-checkin' && pkg.pricing) {
+                        document.getElementById('package-per-checkin-price').value = pkg.pricing.pricePerVisit || '';
+                    } else if (pkg.pricingModel === 'credits' && pkg.pricing) {
+                        document.getElementById('package-credits-amount').value = pkg.pricing.creditsGranted || '';
+                        document.getElementById('package-credits-price').value = pkg.pricing.price || '';
+                        if (pkg.pricing.costPerTag) {
+                            const tagCosts = Object.entries(pkg.pricing.costPerTag)
+                                .map(([tag, cost]) => `${tag}:${cost}`)
+                                .join(', ');
+                            document.getElementById('package-credits-tags').value = tagCosts;
+                        }
+                    }
+                }
+            } else {
+                title.textContent = 'New Package';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closePackageModal() {
+            document.getElementById('package-modal').classList.remove('active');
+        }
+
+        function savePackage() {
+            const id = document.getElementById('package-id').value;
+            const name = document.getElementById('package-name').value.trim();
+            const programId = parseInt(document.getElementById('package-program').value);
+            const type = document.getElementById('package-type').value;
+            const pricingModel = document.getElementById('package-pricing-model').value;
+
+            // Validate with specific error messages
+            if (!name) {
+                alert('Please enter a Package Name.');
+                return;
+            }
+            if (!programId || isNaN(programId)) {
+                alert('Please select a Program. You may need to create one first in the Programs tab.');
+                return;
+            }
+
+            // Collect rule assignments (new format)
+            const ruleAssignments = collectRuleAssignments();
+
+            // Build pricing object
+            let pricing = {};
+            if (pricingModel === 'flat') {
+                pricing.price = parseFloat(document.getElementById('package-flat-price').value) || 0;
+            } else if (pricingModel === 'per-checkin') {
+                pricing.pricePerVisit = parseFloat(document.getElementById('package-per-checkin-price').value) || 0;
+            } else if (pricingModel === 'credits') {
+                pricing.creditsGranted = parseInt(document.getElementById('package-credits-amount').value) || 0;
+                pricing.price = parseFloat(document.getElementById('package-credits-price').value) || 0;
+                
+                // Parse tag costs
+                const tagCostsInput = document.getElementById('package-credits-tags').value;
+                if (tagCostsInput) {
+                    pricing.costPerTag = {};
+                    tagCostsInput.split(',').forEach(pair => {
+                        const [tag, cost] = pair.split(':').map(s => s.trim());
+                        if (tag && cost) {
+                            pricing.costPerTag[tag.toLowerCase()] = parseFloat(cost);
+                        }
+                    });
+                }
+            }
+
+            const packageData = {
+                name,
+                programId,
+                ruleAssignments,
+                type,
+                pricingModel,
+                pricing
+            };
+
+            if (id) {
+                const index = packages.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) {
+                    packages[index] = { ...packages[index], ...packageData };
+                }
+            } else {
+                packages.push({
+                    id: packageIdCounter++,
+                    ...packageData
+                });
+            }
+
+            closePackageModal();
+            renderPackages();
+        }
+
+        function deletePackage(id) {
+            if (confirm('Are you sure you want to delete this package?')) {
+                packages = packages.filter(p => p.id !== id);
+                renderPackages();
+            }
+        }
+
+        /**
+         * Generates pricing summary string for a package
+         */
+        function getPricingSummary(pkg) {
+            if (pkg.pricingModel === 'flat') {
+                return `$${pkg.pricing.price?.toFixed(2) || '0.00'} ${pkg.type === 'membership' ? '/month' : 'one-time'}`;
+            } else if (pkg.pricingModel === 'per-checkin') {
+                return `$${pkg.pricing.pricePerVisit?.toFixed(2) || '0.00'} per visit`;
+            } else if (pkg.pricingModel === 'credits') {
+                let summary = `${pkg.pricing.creditsGranted} credits for $${pkg.pricing.price?.toFixed(2) || '0.00'}`;
+                if (pkg.pricing.costPerTag && Object.keys(pkg.pricing.costPerTag).length > 0) {
+                    const tagList = Object.entries(pkg.pricing.costPerTag)
+                        .map(([tag, cost]) => `${tag}: ${cost} credits`)
+                        .join(', ');
+                    summary += ` (${tagList})`;
+                }
+                return summary;
+            }
+            return 'No pricing set';
+        }
+
+        /**
+         * Generates a summary of a rule assignment's scope
+         */
+        function getRuleAssignmentScopeSummary(assignment) {
+            if (assignment.scopeType === 'all') {
+                return 'All offerings';
+            } else if (assignment.scopeType === 'tags' && assignment.tags?.length > 0) {
+                return `Tags: ${assignment.tags.join(', ')}`;
+            } else if (assignment.scopeType === 'offerings' && assignment.offeringIds?.length > 0) {
+                const offeringNames = assignment.offeringIds.map(id => {
+                    const offering = offerings.find(o => o.id === id);
+                    return offering ? offering.name : 'Unknown';
+                });
+                return offeringNames.length <= 2 
+                    ? offeringNames.join(', ')
+                    : `${offeringNames.slice(0, 2).join(', ')} +${offeringNames.length - 2} more`;
+            }
+            return 'No scope defined';
+        }
+
+        function renderPackages() {
+            const container = document.getElementById('packages-list');
+
+            if (packages.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <div class="empty-state-title">No packages yet</div>
+                        <p>Create packages to define purchasable products</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = packages.map(pkg => {
+                const program = programs.find(p => p.id === pkg.programId);
+                const programName = program ? program.name : 'Unknown Program';
+                const pricingSummary = getPricingSummary(pkg);
+
+                // Build rule assignments display (new format)
+                let rulesHtml = '';
+                if (pkg.ruleAssignments && pkg.ruleAssignments.length > 0) {
+                    rulesHtml = pkg.ruleAssignments.map(assignment => {
+                        const rule = attendanceRules.find(r => r.id === assignment.ruleId);
+                        const ruleName = rule ? rule.name : 'Unknown Rule';
+                        const scopeSummary = getRuleAssignmentScopeSummary(assignment);
+                        return `
+                            <div style="background: var(--accent-light); padding: 8px 12px; border-radius: var(--radius-sm); margin-bottom: 8px;">
+                                <div style="font-weight: 600; color: var(--accent); font-size: 0.85rem;">${escapeHtml(ruleName)}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">→ ${escapeHtml(scopeSummary)}</div>
+                            </div>
+                        `;
+                    }).join('');
+                } 
+                // Backward compatibility: old ruleIds format
+                else if (pkg.ruleIds && pkg.ruleIds.length > 0) {
+                    const ruleNames = pkg.ruleIds.map(id => {
+                        const rule = attendanceRules.find(r => r.id === id);
+                        return rule ? rule.name : 'Unknown Rule';
+                    });
+                    rulesHtml = `
+                        <div class="tags-container">
+                            ${ruleNames.map(n => `<span class="tag tag-accent">${escapeHtml(n)}</span>`).join('')}
+                        </div>
+                    `;
+                } else {
+                    rulesHtml = '<span class="tag">No rules attached</span>';
+                }
+
+                return `
+                    <div class="item-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">${escapeHtml(pkg.name)}</div>
+                                <div class="card-meta">${escapeHtml(programName)} • ${pkg.type === 'membership' ? 'Membership' : 'One-time'}</div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-sm btn-secondary" onclick="openPackageModal(${pkg.id})">Edit</button>
+                                <button class="btn btn-sm btn-danger" onclick="deletePackage(${pkg.id})">Delete</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-4">
+                                <span class="tag tag-success">${escapeHtml(pricingSummary)}</span>
+                            </div>
+                            ${rulesHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ========================================
+        // PREVIEW / DEBUG Tab
+        // ========================================
+
+        /**
+         * Generates a natural-language description of what a package allows
+         */
+        /**
+         * Generates a human-readable description of a rule's limits
+         */
+        function describeRuleLimits(rule) {
+            let parts = [];
+            
+            if (rule.limits) {
+                if (rule.limits.maxDaysPerWeek) {
+                    const weekdayHint = rule.allowedWeekdays && rule.allowedWeekdays.length < 7 
+                        ? ` ${rule.allowedWeekdays.map(d => d.slice(0,3)).join('/')}` 
+                        : '';
+                    parts.push(`up to ${rule.limits.maxDaysPerWeek}${weekdayHint} days per week`);
+                }
+                if (rule.limits.maxCheckinsPerWeek) {
+                    parts.push(`up to ${rule.limits.maxCheckinsPerWeek} check-ins per week`);
+                }
+                if (rule.limits.maxCheckinsPerDay) {
+                    parts.push(`max ${rule.limits.maxCheckinsPerDay} per day`);
+                }
+                if (rule.limits.maxTotalCheckins) {
+                    parts.push(`up to ${rule.limits.maxTotalCheckins} total check-ins`);
+                }
+            }
+
+            if (rule.allowedWeekdays && rule.allowedWeekdays.length > 0 && !rule.limits?.maxDaysPerWeek) {
+                parts.push(`on ${rule.allowedWeekdays.map(d => capitalizeFirst(d)).join(', ')} only`);
+            }
+
+            if (parts.length === 0) {
+                parts.push('unlimited access');
+            }
+
+            return parts.join(', ');
+        }
+
+        function generatePackageDescription(pkg) {
+            const program = programs.find(p => p.id === pkg.programId);
+            const programName = program ? program.name : 'the program';
+
+            let descriptions = [];
+
+            // Handle new ruleAssignments format
+            if (pkg.ruleAssignments && pkg.ruleAssignments.length > 0) {
+                pkg.ruleAssignments.forEach(assignment => {
+                    const rule = attendanceRules.find(r => r.id === assignment.ruleId);
+                    if (!rule) return;
+
+                    let scopeDesc = '';
+                    if (assignment.scopeType === 'all') {
+                        scopeDesc = 'all offerings';
+                    } else if (assignment.scopeType === 'tags' && assignment.tags?.length > 0) {
+                        scopeDesc = `${assignment.tags.join(', ')} offerings`;
+                    } else if (assignment.scopeType === 'offerings' && assignment.offeringIds?.length > 0) {
+                        const offeringNames = assignment.offeringIds.map(id => {
+                            const o = offerings.find(off => off.id === id);
+                            return o ? o.name : 'Unknown';
+                        });
+                        scopeDesc = offeringNames.join(', ');
+                    }
+
+                    const limitsDesc = describeRuleLimits(rule);
+                    const enrollmentDesc = rule.enrollment === 'user-schedule' ? 'user-scheduled' : 'auto-enrolled';
+                    const walkInDesc = rule.walkIn ? ', walk-in allowed' : '';
+
+                    if (scopeDesc) {
+                        descriptions.push(`${limitsDesc} for ${scopeDesc} (${enrollmentDesc}${walkInDesc})`);
+                    }
+                });
+            } 
+            // Backward compatibility: old ruleIds format
+            else if (pkg.ruleIds && pkg.ruleIds.length > 0) {
+                pkg.ruleIds.forEach(ruleId => {
+                    const rule = attendanceRules.find(r => r.id === ruleId);
+                    if (!rule) return;
+
+                    const limitsDesc = describeRuleLimits(rule);
+                    const enrollmentDesc = rule.enrollment === 'user-schedule' ? 'user-scheduled' : 'auto-enrolled';
+                    const walkInDesc = rule.walkIn ? ', walk-in allowed' : '';
+
+                    descriptions.push(`${limitsDesc} (${enrollmentDesc}${walkInDesc})`);
+                });
+            }
+
+            if (descriptions.length === 0) {
+                descriptions.push('access to all offerings');
+            }
+
+            // Add pricing
+            let pricingDesc = '';
+            if (pkg.pricingModel === 'flat') {
+                pricingDesc = `$${pkg.pricing.price?.toFixed(2) || '0.00'}${pkg.type === 'membership' ? '/month' : ' one-time'}`;
+            } else if (pkg.pricingModel === 'per-checkin') {
+                pricingDesc = `$${pkg.pricing.pricePerVisit?.toFixed(2) || '0.00'} per visit`;
+            } else if (pkg.pricingModel === 'credits') {
+                pricingDesc = `${pkg.pricing.creditsGranted} credits for $${pkg.pricing.price?.toFixed(2) || '0.00'}`;
+            }
+
+            return `Grants ${descriptions.join('; ')} during ${programName}. Priced at ${pricingDesc}.`;
+        }
+
+        function refreshPreview() {
+            // Update JSON previews
+            document.getElementById('programs-json').textContent = JSON.stringify(programs, null, 2);
+            document.getElementById('offerings-json').textContent = JSON.stringify(offerings, null, 2);
+            document.getElementById('rules-json').textContent = JSON.stringify(attendanceRules, null, 2);
+            document.getElementById('packages-json').textContent = JSON.stringify(packages, null, 2);
+
+            // Generate package summaries
+            const summariesContainer = document.getElementById('package-summaries');
+            
+            if (packages.length === 0) {
+                summariesContainer.innerHTML = '<p style="color: var(--text-muted);">No packages created yet.</p>';
+            } else {
+                summariesContainer.innerHTML = packages.map(pkg => {
+                    const description = generatePackageDescription(pkg);
+                    return `
+                        <div class="summary-card">
+                            <div class="package-name">${escapeHtml(pkg.name)}</div>
+                            <div class="summary-text">${escapeHtml(description)}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ========================================
+        // Utility Functions
+        // ========================================
+
+        /**
+         * Escapes HTML to prevent XSS
+         */
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /**
+         * Formats a date string for display
+         */
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric' 
+            });
+        }
+
+        /**
+         * Formats a time string for display
+         */
+        function formatTime(timeStr) {
+            if (!timeStr) return '';
+            const [hours, minutes] = timeStr.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const hour12 = hour % 12 || 12;
+            return `${hour12}:${minutes} ${ampm}`;
+        }
+
+        /**
+         * Capitalizes the first letter of a string
+         */
+        function capitalizeFirst(str) {
+            if (!str) return '';
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // ========================================
+        // Initialize
+        // ========================================
+
+        // Initial render of all lists (empty state)
+        renderPrograms();
+        renderOfferings();
+        renderRules();
+        renderPackages();
+
+        // Close modals on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
