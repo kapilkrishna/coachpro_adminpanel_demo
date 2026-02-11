@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoachPro Admin - Redesigned</title>
+    <style>
+        :root {
+            --bg-primary: #f8f9fb;
+            --bg-card: #ffffff;
+            --bg-input: #f4f5f7;
+            --text-primary: #1a1d21;
+            --text-secondary: #5e6670;
+            --text-muted: #8b919a;
+            --border-color: #e2e4e8;
+            --accent: #3b5bdb;
+            --accent-hover: #2f4abf;
+            --accent-light: #edf2ff;
+            --success: #2f9e44;
+            --success-light: #ebfbee;
+            --warning: #f59f00;
+            --warning-light: #fff9db;
+            --danger: #e03131;
+            --danger-light: #fff5f5;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        .logo { font-weight: 700; font-size: 1.25rem; color: var(--accent); }
+        .logo span { color: var(--text-primary); }
+        .tabs { display: flex; gap: 4px; background: var(--bg-input); padding: 4px; border-radius: var(--radius-md); }
+        .tab-btn {
+            padding: 8px 18px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.5); }
+        .tab-btn.active { background: var(--bg-card); color: var(--accent); box-shadow: var(--shadow-sm); }
+
+        /* Main */
+        .main { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+        .page-title { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.5px; }
+        .page-subtitle { color: var(--text-secondary); font-size: 0.95rem; margin-top: 4px; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); box-shadow: var(--shadow-md); }
+        .btn-secondary { background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background: var(--border-color); }
+        .btn-danger { background: var(--danger-light); color: var(--danger); }
+        .btn-danger:hover { background: var(--danger); color: white; }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+        .btn-ghost { background: transparent; color: var(--text-secondary); }
+        .btn-ghost:hover { background: var(--bg-input); color: var(--text-primary); }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .card-header:hover { background: var(--bg-input); }
+        .card-title { font-weight: 600; font-size: 1.1rem; display: flex; align-items: center; gap: 12px; }
+        .card-meta { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+        .card-badge { font-size: 0.75rem; padding: 4px 10px; background: var(--bg-input); border-radius: 20px; color: var(--text-secondary); }
+        .card-content { padding: 0 24px 24px; display: none; }
+        .card-content.open { display: block; animation: fadeIn 0.2s ease; }
+        .card-actions { display: flex; gap: 8px; }
+
+        /* Program Card */
+        .program-card { transition: box-shadow 0.2s; }
+        .program-card:hover { box-shadow: var(--shadow-md); }
+        .program-card .expand-icon { 
+            transition: transform 0.2s; 
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+        .program-card.expanded .expand-icon { transform: rotate(90deg); }
+        
+        .program-offerings { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 12px; 
+            margin-top: 16px;
+        }
+        .offering-mini-card {
+            background: var(--bg-input);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        .offering-mini-card:hover { border-color: var(--border-color); background: var(--bg-card); }
+        .offering-mini-card h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+        .offering-mini-card p { font-size: 0.8rem; color: var(--text-muted); }
+
+        .program-packages { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color); }
+        .package-mini-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* Forms */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-label { font-weight: 500; font-size: 0.875rem; color: var(--text-primary); }
+        .form-label .optional { font-weight: 400; color: var(--text-muted); }
+        input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.925rem;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        textarea { resize: vertical; min-height: 80px; }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--bg-input);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .tag-accent { background: var(--accent-light); color: var(--accent); }
+        .tag-success { background: var(--success-light); color: var(--success); }
+        .tag-warning { background: var(--warning-light); color: var(--warning); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: flex-start;
+            z-index: 1000;
+            padding: 40px 24px;
+            overflow-y: auto;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            max-width: 700px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title { font-weight: 600; font-size: 1.2rem; }
+        .modal-body { padding: 24px; }
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .close-btn { background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
+        .close-btn:hover { color: var(--text-primary); }
+
+        /* Wizard Steps */
+        .wizard-steps {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .wizard-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: var(--bg-input);
+        }
+        .wizard-step.active { background: var(--accent); color: white; }
+        .wizard-step.completed { background: var(--success-light); color: var(--success); }
+        .wizard-step-number {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.75rem;
+            background: rgba(255,255,255,0.3);
+        }
+        .wizard-step.active .wizard-step-number { background: rgba(255,255,255,0.3); }
+        .wizard-step.completed .wizard-step-number { background: var(--success); color: white; }
+
+        /* Package Type Cards */
+        .type-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .type-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .type-card:hover { border-color: var(--accent-light); background: var(--bg-input); }
+        .type-card.selected { border-color: var(--accent); background: var(--accent-light); }
+        .type-card input[type="radio"] { display: none; }
+        .type-card-icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .type-card-name { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+        .type-card-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+
+        /* Collapsible Section */
+        .collapsible {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-top: 16px;
+            overflow: hidden;
+        }
+        .collapsible-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--bg-input);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .collapsible-header:hover { background: var(--border-color); }
+        .collapsible-content { padding: 16px; display: none; }
+        .collapsible-content.open { display: block; }
+        .collapsible-icon { transition: transform 0.2s; }
+        .collapsible.expanded .collapsible-icon { transform: rotate(180deg); }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 24px;
+            color: var(--text-muted);
+        }
+        .empty-state-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+        .empty-state-title { font-size: 1.1rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+
+        /* Checkbox Group */
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .checkbox-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+        /* Editable List */
+        .editable-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; }
+        .editable-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+        }
+        .editable-item .remove-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 0;
+        }
+        .editable-item .remove-btn:hover { color: var(--danger); }
+
+        /* Inline Rule Builder */
+        .rule-builder {
+            background: var(--bg-input);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-top: 12px;
+        }
+        .rule-builder-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+        .limit-rows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .limit-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+        .limit-row input[type="checkbox"] { width: 16px; height: 16px; }
+        .limit-row label { flex: 1; font-size: 0.85rem; color: var(--text-secondary); }
+        .limit-row input[type="number"] { width: 60px; padding: 4px 8px; text-align: center; }
+
+        /* Summary Card */
+        .summary-card {
+            background: linear-gradient(135deg, var(--accent-light) 0%, #fff 100%);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-md);
+            padding: 20px;
+        }
+        .summary-card h4 { color: var(--accent); font-size: 1.1rem; margin-bottom: 12px; }
+        .summary-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
+        .summary-item:last-child { border-bottom: none; }
+        .summary-label { color: var(--text-secondary); font-size: 0.9rem; }
+        .summary-value { font-weight: 600; font-size: 0.9rem; }
+
+        /* Utilities */
+        .flex { display: flex; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+        .mt-4 { margin-top: 16px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-6 { margin-bottom: 24px; }
+        .text-muted { color: var(--text-muted); }
+        .text-center { text-align: center; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">Coach<span>Pro</span> Admin</div>
+            <nav class="tabs">
+                <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+                <button class="tab-btn" data-tab="packages">All Packages</button>
+                <button class="tab-btn" data-tab="preview">Preview</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Dashboard Tab (Program-Centric) -->
+        <section id="dashboard-tab" class="tab-content active">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Manage your programs, classes, and packages</p>
+                </div>
+                <button class="btn btn-primary" onclick="openProgramModal()">+ New Program</button>
+            </div>
+            <div id="programs-dashboard"></div>
+        </section>
+
+        <!-- All Packages Tab -->
+        <section id="packages-tab" class="tab-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">All Packages</h1>
+                    <p class="page-subtitle">View and manage all purchasable packages</p>
+                </div>
+                <button class="btn btn-primary" onclick="openPackageWizard()">+ New Package</button>
+            </div>
+            <div id="packages-list"></div>
+        </section>
+
+        <!-- Preview Tab -->
+        <section id="preview-tab" class="tab-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Preview</h1>
+                    <p class="page-subtitle">See how your packages appear to users</p>
+                </div>
+            </div>
+            <div id="preview-content">
+                <div class="card">
+                    <div class="card-header" style="cursor: default;">
+                        <h3 class="card-title">📋 Package Summaries</h3>
+                    </div>
+                    <div class="card-content open" id="package-summaries"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Program Modal -->
+    <div id="program-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="program-modal-title">New Program</h2>
+                <button class="close-btn" onclick="closeProgramModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="program-form">
+                    <input type="hidden" id="program-id">
+                    
+                    <!-- Essential Fields -->
+                    <div class="form-grid mb-6">
+                        <div class="form-group full-width">
+                            <label class="form-label">Program Name</label>
+                            <input type="text" id="program-name" required placeholder="e.g., Summer Tennis Camp 2025">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" id="program-start" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">End Date</label>
+                            <input type="date" id="program-end" required>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options (Collapsible) -->
+                    <div class="collapsible" id="program-advanced">
+                        <div class="collapsible-header" onclick="toggleCollapsible('program-advanced')">
+                            <span>⚙️ Additional Options</span>
+                            <span class="collapsible-icon">▼</span>
+                        </div>
+                        <div class="collapsible-content">
+                            <div class="form-group mb-4">
+                                <label class="form-label">Description <span class="optional">(optional)</span></label>
+                                <textarea id="program-description" placeholder="Brief description..."></textarea>
+                            </div>
+                            
+                            <div class="form-group mb-4">
+                                <label class="form-label">Locations</label>
+                                <div id="program-locations-list" class="editable-list mb-4"></div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="program-location-input" placeholder="e.g., Court 1" style="flex: 1;">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="addProgramLocation()">+ Add</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label class="form-label">Coaches</label>
+                                <div id="program-coaches-list" class="editable-list mb-4"></div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="program-coach-input" placeholder="e.g., Coach Smith" style="flex: 1;">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="addProgramCoach()">+ Add</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Blackout Dates <span class="optional">(holidays, closures)</span></label>
+                                <div id="program-blackouts-list" class="editable-list mb-4"></div>
+                                <div class="flex gap-2">
+                                    <input type="date" id="program-blackout-date" style="flex: 1;">
+                                    <input type="text" id="program-blackout-label" placeholder="Label" style="flex: 1;">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="addProgramBlackout()">+ Add</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeProgramModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProgram()">Save Program</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offering Modal (2-Step) -->
+    <div id="offering-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">New Offering</h2>
+                <button class="close-btn" onclick="closeOfferingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="offering-id">
+                <input type="hidden" id="offering-program-id">
+                
+                <!-- Step 1: What & When -->
+                <div id="offering-step-1">
+                    <div class="wizard-steps mb-6">
+                        <div class="wizard-step active"><span class="wizard-step-number">1</span> Schedule</div>
+                        <div class="wizard-step"><span class="wizard-step-number">2</span> Details</div>
+                    </div>
+
+                    <div class="form-grid mb-6">
+                        <div class="form-group">
+                            <label class="form-label">Offering Name</label>
+                            <input type="text" id="offering-name" required placeholder="e.g., Morning Clinic">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Type</label>
+                            <select id="offering-type">
+                                <option value="group">👥 Group Class</option>
+                                <option value="private">👤 Private Lesson</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-6">
+                        <label class="form-label">Days of Week</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="monday"> Mon</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="tuesday"> Tue</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="wednesday"> Wed</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="thursday"> Thu</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="friday"> Fri</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="saturday"> Sat</label>
+                            <label class="checkbox-label"><input type="checkbox" name="offering-days" value="sunday"> Sun</label>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Start Time</label>
+                            <input type="time" id="offering-start-time" value="09:00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">End Time</label>
+                            <input type="time" id="offering-end-time" value="10:00">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Details -->
+                <div id="offering-step-2" class="hidden">
+                    <div class="wizard-steps mb-6">
+                        <div class="wizard-step completed"><span class="wizard-step-number">✓</span> Schedule</div>
+                        <div class="wizard-step active"><span class="wizard-step-number">2</span> Details</div>
+                    </div>
+
+                    <div class="form-grid mb-6">
+                        <div class="form-group">
+                            <label class="form-label">Location</label>
+                            <select id="offering-location"><option value="">-- Select --</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Coach</label>
+                            <select id="offering-coach"><option value="">-- Select --</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Capacity</label>
+                            <input type="number" id="offering-capacity" min="1" value="12" placeholder="12">
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options -->
+                    <div class="collapsible" id="offering-advanced">
+                        <div class="collapsible-header" onclick="toggleCollapsible('offering-advanced')">
+                            <span>⚙️ Advanced Options</span>
+                            <span class="collapsible-icon">▼</span>
+                        </div>
+                        <div class="collapsible-content">
+                            <div class="form-group mb-4">
+                                <label class="form-label">Credit Cost <span class="optional">(for credit packages)</span></label>
+                                <input type="number" id="offering-credit-cost" min="1" value="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Exclusion Dates <span class="optional">(skip specific dates)</span></label>
+                                <div id="offering-exclusions-list" class="editable-list mb-4"></div>
+                                <div class="flex gap-2">
+                                    <input type="date" id="offering-exclusion-date" style="flex: 1;">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="addOfferingExclusion()">+ Add</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div>
+                    <button class="btn btn-ghost" id="offering-back-btn" onclick="offeringPrevStep()" style="display: none;">← Back</button>
+                </div>
+                <div class="flex gap-2">
+                    <button class="btn btn-ghost" onclick="closeOfferingModal()">Cancel</button>
+                    <button class="btn btn-primary" id="offering-next-btn" onclick="offeringNextStep()">Continue →</button>
+                    <button class="btn btn-primary" id="offering-save-btn" onclick="saveOffering()" style="display: none;">Create Offering</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Package Wizard Modal -->
+    <div id="package-modal" class="modal-overlay">
+        <div class="modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2 class="modal-title" id="package-modal-title">New Package</h2>
+                <button class="close-btn" onclick="closePackageModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="package-id">
+
+                <!-- Step 1: Package Type -->
+                <div id="package-step-1">
+                    <div class="wizard-steps mb-6">
+                        <div class="wizard-step active"><span class="wizard-step-number">1</span> Type</div>
+                        <div class="wizard-step"><span class="wizard-step-number">2</span> Details</div>
+                        <div class="wizard-step"><span class="wizard-step-number">3</span> Review</div>
+                    </div>
+
+                    <h3 class="text-center mb-6" style="font-size: 1.1rem; color: var(--text-secondary);">What kind of package is this?</h3>
+
+                    <div class="type-cards">
+                        <label class="type-card selected" data-type="one-time">
+                            <input type="radio" name="package-type" value="one-time" checked>
+                            <div class="type-card-icon">💳</div>
+                            <div class="type-card-name">One-Time</div>
+                            <div class="type-card-desc">Pay once for access during a set period</div>
+                        </label>
+                        <label class="type-card" data-type="subscription">
+                            <input type="radio" name="package-type" value="subscription">
+                            <div class="type-card-icon">🔄</div>
+                            <div class="type-card-name">Subscription</div>
+                            <div class="type-card-desc">Recurring monthly billing</div>
+                        </label>
+                        <label class="type-card" data-type="credits">
+                            <input type="radio" name="package-type" value="credits">
+                            <div class="type-card-icon">🎟️</div>
+                            <div class="type-card-name">Credits</div>
+                            <div class="type-card-desc">Buy credits to redeem for sessions</div>
+                        </label>
+                        <label class="type-card" data-type="drop-in">
+                            <input type="radio" name="package-type" value="drop-in">
+                            <div class="type-card-icon">🚶</div>
+                            <div class="type-card-name">Drop-In</div>
+                            <div class="type-card-desc">Single session purchase</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Step 2: Details -->
+                <div id="package-step-2" class="hidden">
+                    <div class="wizard-steps mb-6">
+                        <div class="wizard-step completed"><span class="wizard-step-number">✓</span> Type</div>
+                        <div class="wizard-step active"><span class="wizard-step-number">2</span> Details</div>
+                        <div class="wizard-step"><span class="wizard-step-number">3</span> Review</div>
+                    </div>
+
+                    <div class="form-grid mb-6">
+                        <div class="form-group">
+                            <label class="form-label">Package Name</label>
+                            <input type="text" id="package-name" required placeholder="e.g., Summer Camp Full Access">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Program</label>
+                            <select id="package-program" required onchange="onPackageProgramChange()"></select>
+                        </div>
+                    </div>
+
+                    <!-- Pricing (changes based on type) -->
+                    <div id="pricing-section" class="mb-6">
+                        <!-- One-Time Pricing -->
+                        <div id="pricing-one-time">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Price</label>
+                                    <input type="number" id="price-one-time" min="0" step="0.01" placeholder="299.00">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Validity</label>
+                                    <select id="validity-one-time">
+                                        <option value="program">Matches program dates</option>
+                                        <option value="custom">Custom dates</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subscription Pricing -->
+                        <div id="pricing-subscription" class="hidden">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Monthly Price</label>
+                                    <input type="number" id="price-subscription" min="0" step="0.01" placeholder="99.00">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Billing Cycle</label>
+                                    <select id="billing-cycle">
+                                        <option value="monthly">Monthly</option>
+                                        <option value="quarterly">Quarterly</option>
+                                        <option value="annually">Annually</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Credits Pricing -->
+                        <div id="pricing-credits" class="hidden">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Number of Credits</label>
+                                    <input type="number" id="credits-amount" min="1" value="10" placeholder="10">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Price</label>
+                                    <input type="number" id="price-credits" min="0" step="0.01" placeholder="150.00">
+                                </div>
+                            </div>
+                            <p class="text-muted mt-4" style="font-size: 0.85rem;">Per credit: <strong id="per-credit-price">$--</strong></p>
+                        </div>
+
+                        <!-- Drop-In Pricing -->
+                        <div id="pricing-drop-in" class="hidden">
+                            <div class="form-group">
+                                <label class="form-label">Price per Session</label>
+                                <input type="number" id="price-drop-in" min="0" step="0.01" placeholder="25.00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Access Control -->
+                    <div class="form-group mb-6">
+                        <label class="form-label">Which classes can they attend?</label>
+                        <select id="package-access">
+                            <option value="all">All classes in the program</option>
+                            <option value="specific">Specific classes only</option>
+                        </select>
+                        <div id="specific-offerings-container" class="hidden mt-4">
+                            <select id="package-offerings" multiple style="min-height: 100px;"></select>
+                            <small class="text-muted" style="display: block; margin-top: 4px;">Hold Ctrl/Cmd to select multiple</small>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options (Attendance Rules) -->
+                    <div class="collapsible" id="package-advanced">
+                        <div class="collapsible-header" onclick="toggleCollapsible('package-advanced')">
+                            <span>⚙️ Attendance Limits & Rules</span>
+                            <span class="collapsible-icon">▼</span>
+                        </div>
+                        <div class="collapsible-content">
+                            <p class="text-muted mb-4" style="font-size: 0.85rem;">Set limits on how often customers can attend.</p>
+                            
+                            <div class="rule-builder">
+                                <div class="limit-rows">
+                                    <div class="limit-row">
+                                        <input type="checkbox" id="limit-days-week-check">
+                                        <label for="limit-days-week">Max days/week</label>
+                                        <input type="number" id="limit-days-week" min="1" max="7" value="3" disabled>
+                                    </div>
+                                    <div class="limit-row">
+                                        <input type="checkbox" id="limit-checkins-week-check">
+                                        <label for="limit-checkins-week">Max check-ins/week</label>
+                                        <input type="number" id="limit-checkins-week" min="1" value="5" disabled>
+                                    </div>
+                                    <div class="limit-row">
+                                        <input type="checkbox" id="limit-checkins-day-check">
+                                        <label for="limit-checkins-day">Max check-ins/day</label>
+                                        <input type="number" id="limit-checkins-day" min="1" value="1" disabled>
+                                    </div>
+                                    <div class="limit-row">
+                                        <input type="checkbox" id="limit-total-check">
+                                        <label for="limit-total">Max total sessions</label>
+                                        <input type="number" id="limit-total" min="1" value="20" disabled>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="limit-weekdays-check">
+                                        <span>Restrict to specific weekdays</span>
+                                    </label>
+                                    <div id="weekday-restriction" class="checkbox-group mt-4 hidden">
+                                        <label class="checkbox-label"><input type="checkbox" name="allowed-weekdays" value="monday"> Mon</label>
+                                        <label class="checkbox-label"><input type="checkbox" name="allowed-weekdays" value="tuesday"> Tue</label>
+                                        <label class="checkbox-label"><input type="checkbox" name="allowed-weekdays" value="wednesday"> Wed</label>
+                                        <label class="checkbox-label"><input type="checkbox" name="allowed-weekdays" value="thursday"> Thu</label>
+                                        <label class="checkbox-label"><input type="checkbox" name="allowed-weekdays" value="friday"> Fri</label>
+                                        <label class="checkbox-label"><input type="checkbox" name="allowed-weekdays" value="saturday"> Sat</label>
+                                        <label class="checkbox-label"><input type="checkbox" name="allowed-weekdays" value="sunday"> Sun</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Review -->
+                <div id="package-step-3" class="hidden">
+                    <div class="wizard-steps mb-6">
+                        <div class="wizard-step completed"><span class="wizard-step-number">✓</span> Type</div>
+                        <div class="wizard-step completed"><span class="wizard-step-number">✓</span> Details</div>
+                        <div class="wizard-step active"><span class="wizard-step-number">3</span> Review</div>
+                    </div>
+
+                    <div class="summary-card" id="package-summary">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div>
+                    <button class="btn btn-ghost" id="package-back-btn" onclick="packagePrevStep()" style="display: none;">← Back</button>
+                </div>
+                <div class="flex gap-2">
+                    <button class="btn btn-ghost" onclick="closePackageModal()">Cancel</button>
+                    <button class="btn btn-primary" id="package-next-btn" onclick="packageNextStep()">Continue →</button>
+                    <button class="btn btn-primary" id="package-save-btn" onclick="savePackage()" style="display: none;">Create Package</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // Data Storage
+        // ========================================
+        let programs = [];
+        let offerings = [];
+        let packages = [];
+        let programIdCounter = 1;
+        let offeringIdCounter = 1;
+        let packageIdCounter = 1;
+
+        // Temp storage for form lists
+        let tempLocations = [];
+        let tempCoaches = [];
+        let tempBlackouts = [];
+        let tempExclusions = [];
+
+        // Wizard state
+        let packageStep = 1;
+        let offeringStep = 1;
+
+        // ========================================
+        // Utility Functions
+        // ========================================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function formatTime(timeStr) {
+            if (!timeStr) return '';
+            const [hours, minutes] = timeStr.split(':');
+            const h = parseInt(hours);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 || 12;
+            return `${h12}:${minutes} ${ampm}`;
+        }
+
+        // ========================================
+        // Tab Navigation
+        // ========================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(`${btn.dataset.tab}-tab`).classList.add('active');
+                
+                if (btn.dataset.tab === 'preview') refreshPreview();
+                if (btn.dataset.tab === 'packages') renderPackagesList();
+            });
+        });
+
+        // ========================================
+        // Collapsible Sections
+        // ========================================
+        function toggleCollapsible(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('expanded');
+            el.querySelector('.collapsible-content').classList.toggle('open');
+        }
+
+        // ========================================
+        // Program CRUD
+        // ========================================
+        function openProgramModal(id = null) {
+            const modal = document.getElementById('program-modal');
+            document.getElementById('program-form').reset();
+            document.getElementById('program-id').value = '';
+            tempLocations = [];
+            tempCoaches = [];
+            tempBlackouts = [];
+
+            if (id) {
+                const program = programs.find(p => p.id === id);
+                if (program) {
+                    document.getElementById('program-modal-title').textContent = 'Edit Program';
+                    document.getElementById('program-id').value = program.id;
+                    document.getElementById('program-name').value = program.name;
+                    document.getElementById('program-start').value = program.startDate;
+                    document.getElementById('program-end').value = program.endDate;
+                    document.getElementById('program-description').value = program.description || '';
+                    tempLocations = [...(program.locations || [])];
+                    tempCoaches = [...(program.coaches || [])];
+                    tempBlackouts = [...(program.blackouts || [])];
+                }
+            } else {
+                document.getElementById('program-modal-title').textContent = 'New Program';
+            }
+
+            renderProgramLocations();
+            renderProgramCoaches();
+            renderProgramBlackouts();
+            modal.classList.add('active');
+        }
+
+        function closeProgramModal() {
+            document.getElementById('program-modal').classList.remove('active');
+        }
+
+        function saveProgram() {
+            const id = document.getElementById('program-id').value;
+            const name = document.getElementById('program-name').value.trim();
+            const startDate = document.getElementById('program-start').value;
+            const endDate = document.getElementById('program-end').value;
+            const description = document.getElementById('program-description').value.trim();
+
+            if (!name || !startDate || !endDate) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            const programData = {
+                name, startDate, endDate, description,
+                locations: [...tempLocations],
+                coaches: [...tempCoaches],
+                blackouts: [...tempBlackouts]
+            };
+
+            if (id) {
+                const index = programs.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) programs[index] = { ...programs[index], ...programData };
+            } else {
+                programs.push({ id: programIdCounter++, ...programData });
+            }
+
+            closeProgramModal();
+            renderDashboard();
+        }
+
+        function deleteProgram(id) {
+            if (confirm('Delete this program and all its offerings?')) {
+                programs = programs.filter(p => p.id !== id);
+                offerings = offerings.filter(o => o.programId !== id);
+                packages = packages.filter(p => p.programId !== id);
+                renderDashboard();
+            }
+        }
+
+        // Program list helpers
+        function renderProgramLocations() {
+            const container = document.getElementById('program-locations-list');
+            container.innerHTML = tempLocations.map((loc, i) => `
+                <div class="editable-item">📍 ${escapeHtml(loc)} <button type="button" class="remove-btn" onclick="tempLocations.splice(${i},1);renderProgramLocations()">×</button></div>
+            `).join('') || '<span class="text-muted" style="font-size:0.85rem;">No locations added</span>';
+        }
+
+        function addProgramLocation() {
+            const input = document.getElementById('program-location-input');
+            if (input.value.trim()) {
+                tempLocations.push(input.value.trim());
+                input.value = '';
+                renderProgramLocations();
+            }
+        }
+
+        function renderProgramCoaches() {
+            const container = document.getElementById('program-coaches-list');
+            container.innerHTML = tempCoaches.map((c, i) => `
+                <div class="editable-item">👤 ${escapeHtml(c)} <button type="button" class="remove-btn" onclick="tempCoaches.splice(${i},1);renderProgramCoaches()">×</button></div>
+            `).join('') || '<span class="text-muted" style="font-size:0.85rem;">No coaches added</span>';
+        }
+
+        function addProgramCoach() {
+            const input = document.getElementById('program-coach-input');
+            if (input.value.trim()) {
+                tempCoaches.push(input.value.trim());
+                input.value = '';
+                renderProgramCoaches();
+            }
+        }
+
+        function renderProgramBlackouts() {
+            const container = document.getElementById('program-blackouts-list');
+            container.innerHTML = tempBlackouts.map((b, i) => `
+                <div class="editable-item">🚫 ${formatDate(b.date)} ${b.label ? `(${escapeHtml(b.label)})` : ''} <button type="button" class="remove-btn" onclick="tempBlackouts.splice(${i},1);renderProgramBlackouts()">×</button></div>
+            `).join('') || '<span class="text-muted" style="font-size:0.85rem;">No blackouts added</span>';
+        }
+
+        function addProgramBlackout() {
+            const dateInput = document.getElementById('program-blackout-date');
+            const labelInput = document.getElementById('program-blackout-label');
+            if (dateInput.value) {
+                tempBlackouts.push({ date: dateInput.value, label: labelInput.value.trim() });
+                dateInput.value = '';
+                labelInput.value = '';
+                renderProgramBlackouts();
+            }
+        }
+
+        // ========================================
+        // Offering CRUD
+        // ========================================
+        function openOfferingModal(programId, offeringId = null) {
+            const modal = document.getElementById('offering-modal');
+            offeringStep = 1;
+            tempExclusions = [];
+            
+            // Reset form
+            document.getElementById('offering-id').value = '';
+            document.getElementById('offering-program-id').value = programId;
+            document.getElementById('offering-name').value = '';
+            document.getElementById('offering-type').value = 'group';
+            document.querySelectorAll('input[name="offering-days"]').forEach(cb => cb.checked = false);
+            document.getElementById('offering-start-time').value = '09:00';
+            document.getElementById('offering-end-time').value = '10:00';
+            document.getElementById('offering-capacity').value = '12';
+            document.getElementById('offering-credit-cost').value = '1';
+
+            // Populate dropdowns from program
+            const program = programs.find(p => p.id === programId);
+            if (program) {
+                const locSelect = document.getElementById('offering-location');
+                locSelect.innerHTML = '<option value="">-- Select --</option>' + 
+                    (program.locations || []).map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+                
+                const coachSelect = document.getElementById('offering-coach');
+                coachSelect.innerHTML = '<option value="">-- Select --</option>' + 
+                    (program.coaches || []).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            }
+
+            if (offeringId) {
+                const offering = offerings.find(o => o.id === offeringId);
+                if (offering) {
+                    document.getElementById('offering-id').value = offering.id;
+                    document.getElementById('offering-name').value = offering.name;
+                    document.getElementById('offering-type').value = offering.type || 'group';
+                    (offering.days || []).forEach(d => {
+                        const cb = document.querySelector(`input[name="offering-days"][value="${d}"]`);
+                        if (cb) cb.checked = true;
+                    });
+                    document.getElementById('offering-start-time').value = offering.startTime || '09:00';
+                    document.getElementById('offering-end-time').value = offering.endTime || '10:00';
+                    document.getElementById('offering-location').value = offering.location || '';
+                    document.getElementById('offering-coach').value = offering.coach || '';
+                    document.getElementById('offering-capacity').value = offering.capacity || 12;
+                    document.getElementById('offering-credit-cost').value = offering.creditCost || 1;
+                    tempExclusions = [...(offering.exclusions || [])];
+                }
+            }
+
+            renderOfferingExclusions();
+            updateOfferingStepUI();
+            modal.classList.add('active');
+        }
+
+        function closeOfferingModal() {
+            document.getElementById('offering-modal').classList.remove('active');
+        }
+
+        function offeringNextStep() {
+            if (offeringStep === 1) {
+                const name = document.getElementById('offering-name').value.trim();
+                const days = Array.from(document.querySelectorAll('input[name="offering-days"]:checked')).map(cb => cb.value);
+                if (!name) { alert('Please enter an offering name.'); return; }
+                if (days.length === 0) { alert('Please select at least one day.'); return; }
+                offeringStep = 2;
+                updateOfferingStepUI();
+            }
+        }
+
+        function offeringPrevStep() {
+            if (offeringStep === 2) {
+                offeringStep = 1;
+                updateOfferingStepUI();
+            }
+        }
+
+        function updateOfferingStepUI() {
+            document.getElementById('offering-step-1').classList.toggle('hidden', offeringStep !== 1);
+            document.getElementById('offering-step-2').classList.toggle('hidden', offeringStep !== 2);
+            document.getElementById('offering-back-btn').style.display = offeringStep === 1 ? 'none' : 'inline-flex';
+            document.getElementById('offering-next-btn').style.display = offeringStep === 2 ? 'none' : 'inline-flex';
+            document.getElementById('offering-save-btn').style.display = offeringStep === 2 ? 'inline-flex' : 'none';
+        }
+
+        function saveOffering() {
+            const id = document.getElementById('offering-id').value;
+            const programId = parseInt(document.getElementById('offering-program-id').value);
+            const name = document.getElementById('offering-name').value.trim();
+            const type = document.getElementById('offering-type').value;
+            const days = Array.from(document.querySelectorAll('input[name="offering-days"]:checked')).map(cb => cb.value);
+            const startTime = document.getElementById('offering-start-time').value;
+            const endTime = document.getElementById('offering-end-time').value;
+            const location = document.getElementById('offering-location').value;
+            const coach = document.getElementById('offering-coach').value;
+            const capacity = parseInt(document.getElementById('offering-capacity').value) || 12;
+            const creditCost = parseInt(document.getElementById('offering-credit-cost').value) || 1;
+
+            const offeringData = { programId, name, type, days, startTime, endTime, location, coach, capacity, creditCost, exclusions: [...tempExclusions] };
+
+            if (id) {
+                const index = offerings.findIndex(o => o.id === parseInt(id));
+                if (index !== -1) offerings[index] = { ...offerings[index], ...offeringData };
+            } else {
+                offerings.push({ id: offeringIdCounter++, ...offeringData });
+            }
+
+            closeOfferingModal();
+            renderDashboard();
+        }
+
+        function deleteOffering(id) {
+            if (confirm('Delete this offering?')) {
+                offerings = offerings.filter(o => o.id !== id);
+                renderDashboard();
+            }
+        }
+
+        function renderOfferingExclusions() {
+            const container = document.getElementById('offering-exclusions-list');
+            container.innerHTML = tempExclusions.map((e, i) => `
+                <div class="editable-item">🚫 ${formatDate(e.date)} <button type="button" class="remove-btn" onclick="tempExclusions.splice(${i},1);renderOfferingExclusions()">×</button></div>
+            `).join('') || '<span class="text-muted" style="font-size:0.85rem;">No exclusions</span>';
+        }
+
+        function addOfferingExclusion() {
+            const input = document.getElementById('offering-exclusion-date');
+            if (input.value) {
+                tempExclusions.push({ date: input.value });
+                input.value = '';
+                renderOfferingExclusions();
+            }
+        }
+
+        // ========================================
+        // Package Wizard
+        // ========================================
+        function openPackageWizard(id = null) {
+            const modal = document.getElementById('package-modal');
+            packageStep = 1;
+            
+            // Reset form
+            document.getElementById('package-id').value = '';
+            document.getElementById('package-name').value = '';
+            document.querySelectorAll('input[name="package-type"]').forEach(r => r.checked = r.value === 'one-time');
+            document.querySelectorAll('.type-card').forEach(c => c.classList.toggle('selected', c.dataset.type === 'one-time'));
+            document.getElementById('price-one-time').value = '';
+            document.getElementById('price-subscription').value = '';
+            document.getElementById('credits-amount').value = '10';
+            document.getElementById('price-credits').value = '';
+            document.getElementById('price-drop-in').value = '';
+            document.getElementById('package-access').value = 'all';
+            document.getElementById('specific-offerings-container').classList.add('hidden');
+            
+            // Reset limits
+            ['days-week', 'checkins-week', 'checkins-day', 'total'].forEach(type => {
+                document.getElementById(`limit-${type}-check`).checked = false;
+                document.getElementById(`limit-${type}`).disabled = true;
+            });
+            document.getElementById('limit-weekdays-check').checked = false;
+            document.getElementById('weekday-restriction').classList.add('hidden');
+
+            // Populate programs dropdown
+            const programSelect = document.getElementById('package-program');
+            programSelect.innerHTML = programs.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+            
+            if (programs.length > 0) {
+                onPackageProgramChange();
+            }
+
+            if (id) {
+                const pkg = packages.find(p => p.id === id);
+                if (pkg) {
+                    document.getElementById('package-modal-title').textContent = 'Edit Package';
+                    document.getElementById('package-id').value = pkg.id;
+                    document.getElementById('package-name').value = pkg.name;
+                    document.getElementById('package-program').value = pkg.programId;
+                    
+                    // Set type
+                    const type = pkg.packageType || 'one-time';
+                    document.querySelector(`input[name="package-type"][value="${type}"]`).checked = true;
+                    document.querySelectorAll('.type-card').forEach(c => c.classList.toggle('selected', c.dataset.type === type));
+                    
+                    // Set pricing based on type
+                    if (pkg.pricing) {
+                        if (type === 'one-time') document.getElementById('price-one-time').value = pkg.pricing.price || '';
+                        if (type === 'subscription') document.getElementById('price-subscription').value = pkg.pricing.price || '';
+                        if (type === 'credits') {
+                            document.getElementById('credits-amount').value = pkg.pricing.credits || 10;
+                            document.getElementById('price-credits').value = pkg.pricing.price || '';
+                        }
+                        if (type === 'drop-in') document.getElementById('price-drop-in').value = pkg.pricing.price || '';
+                    }
+
+                    // Set limits
+                    if (pkg.limits) {
+                        if (pkg.limits.maxDaysPerWeek) {
+                            document.getElementById('limit-days-week-check').checked = true;
+                            document.getElementById('limit-days-week').disabled = false;
+                            document.getElementById('limit-days-week').value = pkg.limits.maxDaysPerWeek;
+                        }
+                        // ... similar for other limits
+                    }
+
+                    onPackageProgramChange();
+                }
+            } else {
+                document.getElementById('package-modal-title').textContent = 'New Package';
+            }
+
+            updatePackageStepUI();
+            modal.classList.add('active');
+        }
+
+        function closePackageModal() {
+            document.getElementById('package-modal').classList.remove('active');
+        }
+
+        function packageNextStep() {
+            if (packageStep === 1) {
+                packageStep = 2;
+                updatePackagePricingUI();
+            } else if (packageStep === 2) {
+                const name = document.getElementById('package-name').value.trim();
+                if (!name) { alert('Please enter a package name.'); return; }
+                packageStep = 3;
+                updatePackageSummary();
+            }
+            updatePackageStepUI();
+        }
+
+        function packagePrevStep() {
+            if (packageStep > 1) {
+                packageStep--;
+                updatePackageStepUI();
+            }
+        }
+
+        function updatePackageStepUI() {
+            document.getElementById('package-step-1').classList.toggle('hidden', packageStep !== 1);
+            document.getElementById('package-step-2').classList.toggle('hidden', packageStep !== 2);
+            document.getElementById('package-step-3').classList.toggle('hidden', packageStep !== 3);
+            document.getElementById('package-back-btn').style.display = packageStep === 1 ? 'none' : 'inline-flex';
+            document.getElementById('package-next-btn').style.display = packageStep === 3 ? 'none' : 'inline-flex';
+            document.getElementById('package-save-btn').style.display = packageStep === 3 ? 'inline-flex' : 'none';
+        }
+
+        function updatePackagePricingUI() {
+            const type = document.querySelector('input[name="package-type"]:checked').value;
+            document.getElementById('pricing-one-time').classList.toggle('hidden', type !== 'one-time');
+            document.getElementById('pricing-subscription').classList.toggle('hidden', type !== 'subscription');
+            document.getElementById('pricing-credits').classList.toggle('hidden', type !== 'credits');
+            document.getElementById('pricing-drop-in').classList.toggle('hidden', type !== 'drop-in');
+        }
+
+        function updatePackageSummary() {
+            const type = document.querySelector('input[name="package-type"]:checked').value;
+            const name = document.getElementById('package-name').value.trim();
+            const programId = parseInt(document.getElementById('package-program').value);
+            const program = programs.find(p => p.id === programId);
+            
+            let price = '$0';
+            let typeLabel = 'One-Time';
+            if (type === 'one-time') {
+                price = `$${document.getElementById('price-one-time').value || 0}`;
+            } else if (type === 'subscription') {
+                price = `$${document.getElementById('price-subscription').value || 0}/month`;
+                typeLabel = 'Subscription';
+            } else if (type === 'credits') {
+                const credits = document.getElementById('credits-amount').value || 0;
+                price = `${credits} credits for $${document.getElementById('price-credits').value || 0}`;
+                typeLabel = 'Credits';
+            } else if (type === 'drop-in') {
+                price = `$${document.getElementById('price-drop-in').value || 0}/session`;
+                typeLabel = 'Drop-In';
+            }
+
+            const access = document.getElementById('package-access').value === 'all' 
+                ? 'All classes in program' 
+                : 'Selected classes only';
+
+            // Build limits summary
+            let limitsHtml = [];
+            if (document.getElementById('limit-days-week-check').checked) {
+                limitsHtml.push(`Max ${document.getElementById('limit-days-week').value} days/week`);
+            }
+            if (document.getElementById('limit-checkins-week-check').checked) {
+                limitsHtml.push(`Max ${document.getElementById('limit-checkins-week').value} check-ins/week`);
+            }
+            if (document.getElementById('limit-total-check').checked) {
+                limitsHtml.push(`Max ${document.getElementById('limit-total').value} total sessions`);
+            }
+
+            document.getElementById('package-summary').innerHTML = `
+                <h4>📦 ${escapeHtml(name)}</h4>
+                <div class="summary-item"><span class="summary-label">Type</span><span class="summary-value">${typeLabel}</span></div>
+                <div class="summary-item"><span class="summary-label">Price</span><span class="summary-value">${price}</span></div>
+                <div class="summary-item"><span class="summary-label">Program</span><span class="summary-value">${escapeHtml(program?.name || 'Unknown')}</span></div>
+                <div class="summary-item"><span class="summary-label">Access</span><span class="summary-value">${access}</span></div>
+                ${limitsHtml.length > 0 ? `<div class="summary-item"><span class="summary-label">Limits</span><span class="summary-value">${limitsHtml.join(', ')}</span></div>` : ''}
+            `;
+        }
+
+        function onPackageProgramChange() {
+            const programId = parseInt(document.getElementById('package-program').value);
+            const programOfferings = offerings.filter(o => o.programId === programId);
+            const offeringsSelect = document.getElementById('package-offerings');
+            offeringsSelect.innerHTML = programOfferings.map(o => 
+                `<option value="${o.id}">${escapeHtml(o.name)}</option>`
+            ).join('');
+        }
+
+        function savePackage() {
+            const id = document.getElementById('package-id').value;
+            const name = document.getElementById('package-name').value.trim();
+            const programId = parseInt(document.getElementById('package-program').value);
+            const packageType = document.querySelector('input[name="package-type"]:checked').value;
+            const accessType = document.getElementById('package-access').value;
+            
+            let pricing = {};
+            if (packageType === 'one-time') {
+                pricing = { price: parseFloat(document.getElementById('price-one-time').value) || 0 };
+            } else if (packageType === 'subscription') {
+                pricing = { price: parseFloat(document.getElementById('price-subscription').value) || 0, cycle: document.getElementById('billing-cycle').value };
+            } else if (packageType === 'credits') {
+                pricing = { credits: parseInt(document.getElementById('credits-amount').value) || 0, price: parseFloat(document.getElementById('price-credits').value) || 0 };
+            } else if (packageType === 'drop-in') {
+                pricing = { price: parseFloat(document.getElementById('price-drop-in').value) || 0 };
+            }
+
+            let limits = {};
+            if (document.getElementById('limit-days-week-check').checked) limits.maxDaysPerWeek = parseInt(document.getElementById('limit-days-week').value);
+            if (document.getElementById('limit-checkins-week-check').checked) limits.maxCheckinsPerWeek = parseInt(document.getElementById('limit-checkins-week').value);
+            if (document.getElementById('limit-checkins-day-check').checked) limits.maxCheckinsPerDay = parseInt(document.getElementById('limit-checkins-day').value);
+            if (document.getElementById('limit-total-check').checked) limits.maxTotal = parseInt(document.getElementById('limit-total').value);
+
+            const offeringIds = accessType === 'all' ? [] : Array.from(document.getElementById('package-offerings').selectedOptions).map(o => parseInt(o.value));
+
+            const packageData = { name, programId, packageType, pricing, limits, accessType, offeringIds };
+
+            if (id) {
+                const index = packages.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) packages[index] = { ...packages[index], ...packageData };
+            } else {
+                packages.push({ id: packageIdCounter++, ...packageData });
+            }
+
+            closePackageModal();
+            renderDashboard();
+            renderPackagesList();
+        }
+
+        function deletePackage(id) {
+            if (confirm('Delete this package?')) {
+                packages = packages.filter(p => p.id !== id);
+                renderDashboard();
+                renderPackagesList();
+            }
+        }
+
+        // ========================================
+        // Type Card Selection
+        // ========================================
+        document.querySelectorAll('.type-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                card.querySelector('input[type="radio"]').checked = true;
+            });
+        });
+
+        // ========================================
+        // Limit Checkboxes
+        // ========================================
+        ['days-week', 'checkins-week', 'checkins-day', 'total'].forEach(type => {
+            const check = document.getElementById(`limit-${type}-check`);
+            const input = document.getElementById(`limit-${type}`);
+            check.addEventListener('change', () => { input.disabled = !check.checked; });
+        });
+
+        document.getElementById('limit-weekdays-check').addEventListener('change', function() {
+            document.getElementById('weekday-restriction').classList.toggle('hidden', !this.checked);
+        });
+
+        document.getElementById('package-access').addEventListener('change', function() {
+            document.getElementById('specific-offerings-container').classList.toggle('hidden', this.value === 'all');
+        });
+
+        // Credits calculation
+        document.getElementById('credits-amount').addEventListener('input', updateCreditsPrice);
+        document.getElementById('price-credits').addEventListener('input', updateCreditsPrice);
+        function updateCreditsPrice() {
+            const amount = parseInt(document.getElementById('credits-amount').value) || 0;
+            const price = parseFloat(document.getElementById('price-credits').value) || 0;
+            const perCredit = amount > 0 ? (price / amount).toFixed(2) : '--';
+            document.getElementById('per-credit-price').textContent = `$${perCredit}`;
+        }
+
+        // ========================================
+        // Dashboard Rendering (Program-Centric)
+        // ========================================
+        function renderDashboard() {
+            const container = document.getElementById('programs-dashboard');
+            
+            if (programs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div class="empty-state-title">No programs yet</div>
+                        <p>Create your first program to get started</p>
+                        <button class="btn btn-primary mt-4" onclick="openProgramModal()">+ Create Program</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = programs.map(program => {
+                const programOfferings = offerings.filter(o => o.programId === program.id);
+                const programPackages = packages.filter(p => p.programId === program.id);
+                
+                return `
+                    <div class="card program-card" id="program-${program.id}">
+                        <div class="card-header" onclick="toggleProgramCard(${program.id})">
+                            <div>
+                                <div class="card-title">
+                                    <span class="expand-icon">▶</span>
+                                    ${escapeHtml(program.name)}
+                                </div>
+                                <div class="card-meta">${formatDate(program.startDate)} — ${formatDate(program.endDate)}</div>
+                            </div>
+                            <div class="flex gap-2" onclick="event.stopPropagation()">
+                                <span class="card-badge">${programOfferings.length} classes</span>
+                                <span class="card-badge">${programPackages.length} packages</span>
+                                <button class="btn btn-sm btn-secondary" onclick="openProgramModal(${program.id})">Edit</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteProgram(${program.id})">Delete</button>
+                            </div>
+                        </div>
+                        <div class="card-content" id="program-content-${program.id}">
+                            <!-- Offerings Section -->
+                            <div class="flex gap-4 mb-4" style="justify-content: space-between; align-items: center;">
+                                <h4 style="font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);">📅 Classes & Sessions</h4>
+                                <button class="btn btn-sm btn-secondary" onclick="openOfferingModal(${program.id})">+ Add Class</button>
+                            </div>
+                            ${programOfferings.length === 0 
+                                ? '<p class="text-muted" style="font-size: 0.85rem;">No classes scheduled yet</p>' 
+                                : `<div class="program-offerings">${programOfferings.map(o => `
+                                    <div class="offering-mini-card">
+                                        <div class="flex gap-2" style="justify-content: space-between; align-items: flex-start;">
+                                            <div>
+                                                <h4>${o.type === 'private' ? '👤' : '👥'} ${escapeHtml(o.name)}</h4>
+                                                <p>${(o.days || []).map(d => d.slice(0,3)).join(', ')} • ${formatTime(o.startTime)} - ${formatTime(o.endTime)}</p>
+                                                ${o.location ? `<p>📍 ${escapeHtml(o.location)}</p>` : ''}
+                                            </div>
+                                            <div class="flex gap-2">
+                                                <button class="btn btn-sm btn-ghost" onclick="openOfferingModal(${program.id}, ${o.id})">Edit</button>
+                                                <button class="btn btn-sm btn-ghost" style="color: var(--danger);" onclick="deleteOffering(${o.id})">×</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}</div>`
+                            }
+
+                            <!-- Packages Section -->
+                            <div class="program-packages">
+                                <div class="flex gap-4 mb-4" style="justify-content: space-between; align-items: center;">
+                                    <h4 style="font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);">📦 Packages</h4>
+                                    <button class="btn btn-sm btn-secondary" onclick="document.getElementById('package-program').value=${program.id}; openPackageWizard()">+ Add Package</button>
+                                </div>
+                                ${programPackages.length === 0 
+                                    ? '<p class="text-muted" style="font-size: 0.85rem;">No packages created yet</p>'
+                                    : `<div>${programPackages.map(p => `
+                                        <span class="package-mini-card" onclick="openPackageWizard(${p.id})" style="cursor: pointer;">
+                                            ${getPackageIcon(p.packageType)} ${escapeHtml(p.name)} • ${getPackagePrice(p)}
+                                        </span>
+                                    `).join('')}</div>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleProgramCard(id) {
+            const card = document.getElementById(`program-${id}`);
+            const content = document.getElementById(`program-content-${id}`);
+            card.classList.toggle('expanded');
+            content.classList.toggle('open');
+        }
+
+        function getPackageIcon(type) {
+            const icons = { 'one-time': '💳', 'subscription': '🔄', 'credits': '🎟️', 'drop-in': '🚶' };
+            return icons[type] || '📦';
+        }
+
+        function getPackagePrice(pkg) {
+            if (!pkg.pricing) return '$0';
+            if (pkg.packageType === 'subscription') return `$${pkg.pricing.price || 0}/mo`;
+            if (pkg.packageType === 'credits') return `${pkg.pricing.credits || 0} credits`;
+            if (pkg.packageType === 'drop-in') return `$${pkg.pricing.price || 0}/session`;
+            return `$${pkg.pricing.price || 0}`;
+        }
+
+        // ========================================
+        // Packages List Rendering
+        // ========================================
+        function renderPackagesList() {
+            const container = document.getElementById('packages-list');
+            
+            if (packages.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <div class="empty-state-title">No packages yet</div>
+                        <p>Create packages from the Dashboard or click below</p>
+                        <button class="btn btn-primary mt-4" onclick="openPackageWizard()">+ Create Package</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = packages.map(pkg => {
+                const program = programs.find(p => p.id === pkg.programId);
+                return `
+                    <div class="card" style="padding: 20px;">
+                        <div class="flex gap-4" style="justify-content: space-between; align-items: flex-start;">
+                            <div>
+                                <h3 style="font-weight: 600; margin-bottom: 4px;">${getPackageIcon(pkg.packageType)} ${escapeHtml(pkg.name)}</h3>
+                                <p class="text-muted" style="font-size: 0.85rem;">${escapeHtml(program?.name || 'Unknown Program')}</p>
+                                <div class="flex gap-2 mt-4">
+                                    <span class="tag tag-success">${getPackagePrice(pkg)}</span>
+                                    <span class="tag">${pkg.packageType || 'one-time'}</span>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="btn btn-sm btn-secondary" onclick="openPackageWizard(${pkg.id})">Edit</button>
+                                <button class="btn btn-sm btn-danger" onclick="deletePackage(${pkg.id})">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ========================================
+        // Preview Tab
+        // ========================================
+        function refreshPreview() {
+            const container = document.getElementById('package-summaries');
+            
+            if (packages.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">No packages to preview</p>';
+                return;
+            }
+
+            container.innerHTML = packages.map(pkg => {
+                const program = programs.find(p => p.id === pkg.programId);
+                const programOfferings = offerings.filter(o => o.programId === pkg.programId);
+                
+                let accessDesc = pkg.accessType === 'all' 
+                    ? `All ${programOfferings.length} classes in ${program?.name || 'the program'}`
+                    : `${(pkg.offeringIds || []).length} selected classes`;
+
+                let limitsDesc = 'No limits';
+                if (pkg.limits && Object.keys(pkg.limits).length > 0) {
+                    const parts = [];
+                    if (pkg.limits.maxDaysPerWeek) parts.push(`${pkg.limits.maxDaysPerWeek} days/week`);
+                    if (pkg.limits.maxCheckinsPerWeek) parts.push(`${pkg.limits.maxCheckinsPerWeek} check-ins/week`);
+                    if (pkg.limits.maxTotal) parts.push(`${pkg.limits.maxTotal} total sessions`);
+                    limitsDesc = parts.join(', ');
+                }
+
+                return `
+                    <div class="summary-card mb-4">
+                        <h4>${getPackageIcon(pkg.packageType)} ${escapeHtml(pkg.name)}</h4>
+                        <p style="color: var(--text-secondary); line-height: 1.7;">
+                            <strong>Price:</strong> ${getPackagePrice(pkg)}<br>
+                            <strong>Access:</strong> ${accessDesc}<br>
+                            <strong>Limits:</strong> ${limitsDesc}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ========================================
+        // Initialize
+        // ========================================
+        renderDashboard();
+    </script>
+</body>
+</html>
+
